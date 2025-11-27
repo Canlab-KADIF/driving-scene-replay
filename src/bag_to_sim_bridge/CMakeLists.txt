@@ -1,37 +1,39 @@
+# Copyright 2026 Korea Electronics Technology Institute (KETI)
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 cmake_minimum_required(VERSION 3.0.2)
 project(bag_to_sim_bridge)
 
-## Compile as C++11, supported in ROS Kinetic and newer
-# add_compile_options(-std=c++14)
+# Message packages that are not publicly distributed are listed here as well;
+# see README.md for what they contain.
+find_package(catkin REQUIRED COMPONENTS
+  rospy
+  cyber_perception_msgs
+  control_msgs
+)
 
 catkin_python_setup()
 
-find_package(catkin REQUIRED COMPONENTS
-  rospy
-#   std_msgs
-#   sensor_msgs
-#   geometry_msgs
-#   nav_msgs
-#   tf2_msgs
-#   visualization_msgs
-#   perception_msgs
-  cyber_perception_msgs
-  # morai_msgs
-#   map
-#   utils
+catkin_package(
+  CATKIN_DEPENDS rospy cyber_perception_msgs control_msgs
 )
 
-catkin_package()
-
-include_directories(
-  ${catkin_INCLUDE_DIRS}
-  ${utils_INCLUDE_DIRS}
-)
-
-# catkin_install_python(PROGRAMS src/bag_to_sim_bridge/test2.py src/bag_to_sim_bridge/test.py src/bag_to_sim_bridge/adc_to_ketisim.py
-#   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
-# )
-
-catkin_install_python(PROGRAMS src/bag_to_sim_bridge/adc_to_ketisim.py
+catkin_install_python(PROGRAMS
+  src/bag_to_sim_bridge/adc_to_sim.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+)
+
+install(DIRECTORY launch config
+  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
 )
