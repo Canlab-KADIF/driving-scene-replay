@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<!--
+  Copyright 2026 Korea Electronics Technology Institute (KETI)
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+
+  Replays a recorded driving scene into a running simulator.
+
+  Before starting this, the simulator has to be running with the map of the
+  recorded area loaded and an ego actor whose role_name is "hero" spawned.
+
+  usage:
+    roslaunch bag_to_sim_bridge bag_to_sim_bridge.launch \
+        simulator_host:=127.0.0.1
+
+  then, in another terminal:
+    rosbag play recording_repaired.bag
+-->
+<launch>
+  <arg name="simulator_host" default="127.0.0.1"
+       doc="Address of the simulator host."/>
+  <arg name="simulator_port" default="2000"/>
+  <arg name="config" default="$(find bag_to_sim_bridge)/config/bridge.yaml"/>
+
+  <arg name="vehicle_state_topic" default="/vehicle_state"/>
+  <arg name="obstacles_topic" default="/obstacles"/>
+
+  <node pkg="bag_to_sim_bridge" type="adc_to_sim.py"
+        name="bag_to_sim_bridge" output="screen" required="true">
+    <rosparam command="load" file="$(arg config)"/>
+    <param name="simulator_host" value="$(arg simulator_host)"/>
+    <param name="simulator_port" value="$(arg simulator_port)"/>
+
+    <remap from="vehicle_state" to="$(arg vehicle_state_topic)"/>
+    <remap from="obstacles" to="$(arg obstacles_topic)"/>
+  </node>
+</launch>

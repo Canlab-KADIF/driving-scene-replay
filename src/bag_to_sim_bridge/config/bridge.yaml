@@ -1,0 +1,71 @@
+# Copyright 2026 Korea Electronics Technology Institute (KETI)
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# Settings for the bag-to-simulator bridge. Everything here used to be a
+# literal in the source, including the address of one specific machine.
+
+# --- simulator connection ----------------------------------------------------
+
+simulator_host: 127.0.0.1
+simulator_port: 2000
+connect_timeout_s: 5.0
+
+# How often the recorded scene is pushed to the simulator, in Hz. The recording
+# is replayed by rosbag play, so this only has to keep up with it.
+update_rate_hz: 30.0
+
+# role_name attribute of the ego actor. It has to already exist in the
+# simulator: the bridge moves it, it does not spawn it.
+ego_role_names: ["hero"]
+
+# --- coordinates -------------------------------------------------------------
+
+# EPSG code the recorded positions are in. 32652 is UTM zone 52N, which covers
+# the Korean peninsula. The simulator side is derived from the loaded map, so
+# changing the map needs no change here.
+source_epsg: 32652
+
+# Distance along the heading from the localisation reference point of the
+# recorded vehicle to the point the simulator places the actor origin at, in
+# metres. Set to 0.0 when the two already coincide.
+ego_longitudinal_offset_m: 1.0
+
+# The recording carries no reliable height, so poses are dropped onto the
+# nearest lane. These are how far above the ego the probe starts, in metres.
+object_ground_probe_height_m: 3.0
+ego_ground_probe_height_m: 1.0
+
+# --- actor models ------------------------------------------------------------
+
+# Perception reports a bounding box, not a vehicle model, so the bridge picks
+# the actor whose footprint is closest. Fill this in with the models your
+# simulator offers, as blueprint id -> [length, width, height] in metres.
+#
+# Measure them once against your own deployment: spawn each blueprint and read
+# actor.bounding_box.extent multiplied by two. Ids that the connected simulator
+# does not offer are ignored with a warning, so one file can serve several
+# deployments. Leaving this empty disables matching and the bridge will warn.
+#
+# The entries below are examples using models shipped with stock CARLA;
+# replace them with the ones your deployment actually has.
+blueprint_size_table:
+  vehicle.tesla.model3: [4.79, 2.16, 1.49]
+  vehicle.audi.a2: [3.70, 1.79, 1.48]
+  vehicle.nissan.patrol: [4.51, 2.06, 1.86]
+  vehicle.carlamotors.carlacola: [5.20, 2.60, 2.48]
+
+# Substrings of blueprint ids that must never be spawned for traffic, typically
+# the model reserved for the ego vehicle and anything visually distracting.
+excluded_vehicle_blueprints: []
+excluded_pedestrian_blueprints: []
