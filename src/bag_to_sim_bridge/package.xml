@@ -3,10 +3,10 @@
   <name>bag_to_sim_bridge</name>
   <version>1.0.0</version>
   <description>
-    Replays a recorded ROS bag driving scene into a CARLA-based simulator.
-    Subscribes to the ego vehicle state and the perceived road users of a bag
-    being played back, and spawns, moves and removes the matching simulator
-    actors so the simulated scene follows the recording.
+    Reproduces a driving scene recorded on an autonomous vehicle inside the
+    simulator developed under the KADIF programme. Subscribes to the ego vehicle
+    state and the perceived surrounding objects of a bag being played back, and
+    spawns, moves and removes the corresponding simulator actors.
   </description>
 
   <maintainer email="youngbo.shim@keti.re.kr">Youngbo Shim</maintainer>
@@ -31,8 +31,8 @@
   <depend>control_msgs</depend>
 
   <!--
-    Python packages installed with pip rather than rosdep: carla (the simulator
-    client, MIT), numpy, pyproj. See README.md.
+    Python packages installed with pip rather than rosdep: the simulator
+    Python API (MIT), numpy, pyproj. See README.md.
   -->
   <exec_depend>python3-numpy</exec_depend>
 </package>

@@ -45,11 +45,11 @@ cover libraries this software imports at run time.
 Simulator content is not covered by this license
 --------------------------------------------------------------------------------
 
-This bridge drives a CARLA-based simulator deployment. The maps, vehicle
-models and other assets of that deployment are separate works, are not part of
-this repository, and are not licensed under the Apache License 2.0 by this
-NOTICE. The blueprint identifiers that appear in the source are references to
-assets in the target deployment, not a distribution of them.
+This bridge drives a simulator deployment. The maps, vehicle models and other
+assets of that deployment are separate works, are not part of this repository,
+and are not licensed under the Apache License 2.0 by this NOTICE. The blueprint
+identifiers that appear in the source are references to assets in the target
+deployment, not a distribution of them.
 
-이 브리지는 CARLA 기반 시뮬레이터를 구동합니다. 해당 시뮬레이터의 맵, 차량 모델
-등 에셋은 본 저장소에 포함되지 않으며 Apache License 2.0의 적용 대상이 아닙니다.
+이 브리지는 시뮬레이터를 구동합니다. 해당 시뮬레이터의 맵, 차량 모델 등 에셋은
+본 저장소에 포함되지 않으며 Apache License 2.0의 적용 대상이 아닙니다.

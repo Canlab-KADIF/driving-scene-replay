@@ -3,34 +3,16 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![ROS](https://img.shields.io/badge/ROS-Noetic-22314E.svg)](http://wiki.ros.org/noetic)
 
-기록된 ROS bag의 주행 장면을 **CARLA 기반 시뮬레이터에 그대로 재현**하는 브리지
-노드입니다. 재생 중인 bag의 자차 상태와 인지된 주변 객체를 구독해, 대응하는
-시뮬레이터 액터를 생성·이동·소멸시켜 실차 주행 상황을 가상 환경에 되살립니다.
+자율주행 차량에서 취득된 데이터(센서, 차량 상태정보, 인지/판단/제어 결과 등)의 주행 Scene을 **KADIF 사업에서 연구/개발된 시뮬레이터(현실-가상정보 융합형 엣지기반 자율주행 시뮬레이션SW 기술개발,제2021-0028호)에 그대로 재현**하는 브리지 노드입니다. 재생 중인 bag의 자차 상태와 인지된 주변 객체를 Subscribe, 대응하는 시뮬레이터 액터를 생성·이동·소멸시켜 실차 주행 상황을 가상 환경에 그대로 재현될 수 있도록하는 인터페이스 SW 입니다.
 
-> **English** — A ROS bridge that replays a recorded driving scene into a
-> CARLA-based simulator. It subscribes to the ego vehicle state and the perceived
-> road users of a bag being played back, and spawns, moves and removes the matching
-> simulator actors so the simulated scene follows the recording frame by frame.
-
----
-
-## ⚠️ 먼저 읽어주세요 — 실행 전제조건
-
-**이 패키지는 공개 배포되지 않은 ROS 메시지 패키지에 의존합니다.**
-`git clone` 후 바로 빌드·실행되지 않습니다.
-
-| 필요한 패키지 | 제공 내용 | 공개 여부 |
-|---|---|---|
-| `cyber_perception_msgs` | 인지된 주변 객체 | ❌ 비공개 |
-| `control_msgs` | 자차 상태 (UTM 위치·heading·속도) | ❌ 비공개 |
-| `carla` (Python API) | 시뮬레이터 클라이언트 | ✅ 공개 (MIT) |
-| `numpy`, `pyproj` | 수치·좌표 변환 | ✅ 공개 |
-
-메시지 필드 명세는 [인터페이스](#인터페이스) 절에 전부 기재했습니다.
-동등한 `.msg`를 정의하면 그대로 사용할 수 있습니다.
-
-또한 **시뮬레이터가 먼저 실행되어 있어야 하고**, `role_name`이 `hero`인 자차 액터가
-이미 스폰되어 있어야 합니다. 이 브리지는 자차를 **이동시킬 뿐 생성하지 않습니다.**
+> **English** — An interface package that reproduces the driving scene contained
+> in data acquired from an autonomous vehicle — sensor data, vehicle state
+> information, and perception, planning and control results — inside the simulator
+> researched and developed under the KADIF programme.
+> It subscribes to the ego vehicle state and the perceived
+> surrounding objects of the bag being played back, and spawns, moves and removes
+> the corresponding simulator actors so that the on-road driving situation is
+> reproduced faithfully in the virtual environment.
 
 ---
 
@@ -111,7 +93,7 @@
                                   └────────────────────┘ └──────────────────┘
                                                 │
                                                 ▼
-                                        [CARLA 기반 시뮬레이터]
+                                          [KADIF 시뮬레이터]
 ```
 
 | 모듈 | 책임 |
@@ -192,14 +174,14 @@ length, width, height = extent.x * 2, extent.y * 2, extent.z * 2
 - Ubuntu 20.04
 - ROS 1 Noetic (⚠️ 2025년 5월 EOL — [제약사항](#제약사항-및-알려진-이슈) 참고)
 - Python 3.8+
-- CARLA 기반 시뮬레이터 (맵 로드 + `role_name: hero` 자차 액터 스폰 상태)
+- KADIF 시뮬레이터 (맵 로드 + `role_name: hero` 자차 액터 스폰 상태)
 - 비공개 메시지 패키지 (위 [실행 전제조건](#-먼저-읽어주세요--실행-전제조건) 참고)
 
 ### 빌드
 
 ```bash
 pip3 install numpy pyproj
-# carla 파이썬 API는 시뮬레이터 배포본에 포함된 whl/egg를 설치합니다
+# 시뮬레이터 Python API는 시뮬레이터 배포본에 포함된 whl/egg를 설치합니다
 pip3 install carla
 
 git clone https://github.com/keti-mobility/bag-to-sim-interface.git
@@ -220,8 +202,8 @@ source devel/setup.bash
 ### 2. 액터 모델 표 작성
 
 [`config/bridge.yaml`](src/bag_to_sim_bridge/config/bridge.yaml)의
-`blueprint_size_table`을 사용하는 시뮬레이터의 모델로 채웁니다. 기본값은 stock
-CARLA 모델 예시이므로, 배포본이 다르면 반드시 교체하십시오.
+`blueprint_size_table`을 사용하는 시뮬레이터의 모델로 채웁니다. 기본값은 예시일
+뿐이므로, 배포본이 다르면 반드시 교체하십시오.
 
 ### 3. 브리지 실행
 

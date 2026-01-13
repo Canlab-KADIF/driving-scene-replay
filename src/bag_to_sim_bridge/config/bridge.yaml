@@ -57,13 +57,12 @@ ego_ground_probe_height_m: 1.0
 # does not offer are ignored with a warning, so one file can serve several
 # deployments. Leaving this empty disables matching and the bridge will warn.
 #
-# The entries below are examples using models shipped with stock CARLA;
-# replace them with the ones your deployment actually has.
+# The entries below are examples only; replace them with the ones your
+# deployment actually has.
 blueprint_size_table:
   vehicle.tesla.model3: [4.79, 2.16, 1.49]
   vehicle.audi.a2: [3.70, 1.79, 1.48]
   vehicle.nissan.patrol: [4.51, 2.06, 1.86]
-  vehicle.carlamotors.carlacola: [5.20, 2.60, 2.48]
 
 # Substrings of blueprint ids that must never be spawned for traffic, typically
 # the model reserved for the ego vehicle and anything visually distracting.
