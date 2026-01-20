@@ -12,13 +12,39 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from distutils.core import setup
+import os
+from glob import glob
 
-from catkin_pkg.python_setup import generate_distutils_setup
+from setuptools import setup
 
-setup_arguments = generate_distutils_setup(
-    packages=["bag_to_sim_bridge"],
+package_name = "bag_to_sim_bridge"
+
+setup(
+    name=package_name,
+    version="2.0.0",
+    packages=[package_name],
     package_dir={"": "src"},
+    data_files=[
+        ("share/ament_index/resource_index/packages",
+         [os.path.join("resource", package_name)]),
+        (os.path.join("share", package_name), ["package.xml"]),
+        (os.path.join("share", package_name, "launch"),
+         glob(os.path.join("launch", "*.launch.py"))),
+        (os.path.join("share", package_name, "config"),
+         glob(os.path.join("config", "*.yaml"))),
+    ],
+    install_requires=["setuptools"],
+    zip_safe=True,
+    maintainer="Youngbo Shim",
+    maintainer_email="youngbo.shim@keti.re.kr",
+    description=(
+        "Reproduces a driving scene recorded on an autonomous vehicle inside "
+        "the simulator developed under the KADIF programme."
+    ),
+    license="Apache-2.0",
+    entry_points={
+        "console_scripts": [
+            f"adc_to_sim = {package_name}.adc_to_sim:main",
+        ],
+    },
 )
-
-setup(**setup_arguments)

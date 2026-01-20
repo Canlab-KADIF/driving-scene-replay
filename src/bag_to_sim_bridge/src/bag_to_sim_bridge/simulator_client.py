@@ -25,7 +25,6 @@ import random
 from typing import Dict, List, Optional, Sequence
 
 import carla
-import rospy
 
 from bag_to_sim_bridge.blueprint_catalog import BlueprintCatalog
 from bag_to_sim_bridge.coordinate_transform import CoordinateTransform
@@ -42,6 +41,7 @@ class SimulatorClient:
 
     def __init__(
         self,
+        logger,
         host: str,
         port: int,
         source_epsg: int = 32652,
@@ -53,7 +53,10 @@ class SimulatorClient:
         object_ground_probe_height_m: float = 3.0,
         ego_ground_probe_height_m: float = 1.0,
     ) -> None:
-        rospy.loginfo("connecting to the simulator at %s:%d", host, port)
+        # The logger is injected rather than imported, so this class stays
+        # independent of which ROS client library the node uses.
+        self._logger = logger
+        self._logger.info(f"connecting to the simulator at {host}:{port}")
 
         self._client = carla.Client(host, port)
         self._client.set_timeout(connect_timeout_s)
@@ -116,11 +119,9 @@ class SimulatorClient:
             )
         missing = catalog.unmatched_size_entries
         if missing:
-            rospy.logwarn(
-                "%d configured blueprint(s) are not offered by this "
-                "simulator and will be ignored: %s",
-                len(missing),
-                ", ".join(missing),
+            self._logger.warn(
+                f"{len(missing)} configured blueprint(s) are not offered by "
+                f"this simulator and will be ignored: {', '.join(missing)}"
             )
         return catalog
 
@@ -128,10 +129,9 @@ class SimulatorClient:
         origin = self._map.transform_to_geolocation(
             carla.Location(x=0.0, y=0.0, z=0.0)
         )
-        rospy.loginfo(
-            "simulator map origin: lat %.9f, lon %.9f",
-            origin.latitude,
-            origin.longitude,
+        self._logger.info(
+            f"simulator map origin: lat {origin.latitude:.9f}, "
+            f"lon {origin.longitude:.9f}"
         )
         return CoordinateTransform(
             origin_latitude=origin.latitude,
@@ -144,7 +144,7 @@ class SimulatorClient:
             if actor.attributes.get("role_name") in ego_role_names:
                 # Physics would fight the poses being written every tick
                 actor.set_simulate_physics(False)
-                rospy.loginfo("found the ego actor, id %d", actor.id)
+                self._logger.info(f"found the ego actor, id {actor.id}")
                 return actor
 
         raise SimulatorConnectionError(
@@ -217,8 +217,9 @@ class SimulatorClient:
 
         if is_pedestrian:
             if not self._catalog.has_pedestrians:
-                rospy.logwarn_throttle(
-                    10.0, "the simulator offers no pedestrian blueprints"
+                self._logger.warn(
+                    "the simulator offers no pedestrian blueprints",
+                    throttle_duration_sec=10.0,
                 )
                 return
             blueprint = random.choice(self._catalog.pedestrian_blueprints())
@@ -227,8 +228,9 @@ class SimulatorClient:
                 state.size, fallback=None
             )
             if blueprint is None:
-                rospy.logwarn_throttle(
-                    10.0, "no vehicle blueprint matched size %s", state.size
+                self._logger.warn(
+                    f"no vehicle blueprint matched size {state.size}",
+                    throttle_duration_sec=10.0,
                 )
                 return
             if blueprint.has_attribute("color"):
@@ -294,7 +296,9 @@ class SimulatorClient:
         try:
             responses = self._client.apply_batch_sync(commands, False)
         except RuntimeError as error:
-            rospy.logerr("the simulator rejected the command batch: %s", error)
+            self._logger.error(
+                f"the simulator rejected the command batch: {error}"
+            )
             self._reset_batch()
             return
 
@@ -302,8 +306,8 @@ class SimulatorClient:
         for index, object_id in enumerate(self._spawn_object_ids):
             response = responses[offset + index]
             if response.has_error():
-                rospy.logerr(
-                    "spawning object %d failed: %s", object_id, response.error
+                self._logger.error(
+                    f"spawning object {object_id} failed: {response.error}"
                 )
                 continue
             self._actor_ids[object_id] = response.actor_id
@@ -312,16 +316,16 @@ class SimulatorClient:
         for index, object_id in enumerate(self._transform_object_ids):
             response = responses[offset + index]
             if response.has_error():
-                rospy.logerr(
-                    "moving object %d failed: %s", object_id, response.error
+                self._logger.error(
+                    f"moving object {object_id} failed: {response.error}"
                 )
         offset += len(self._transform_commands)
 
         for index, object_id in enumerate(self._destroy_object_ids):
             response = responses[offset + index]
             if response.has_error():
-                rospy.logerr(
-                    "destroying object %d failed: %s", object_id, response.error
+                self._logger.error(
+                    f"destroying object {object_id} failed: {response.error}"
                 )
                 continue
             self._actor_ids.pop(object_id, None)
@@ -330,7 +334,9 @@ class SimulatorClient:
         for index in range(len(self._ego_commands)):
             response = responses[offset + index]
             if response.has_error():
-                rospy.logerr("moving the ego actor failed: %s", response.error)
+                self._logger.error(
+                    f"moving the ego actor failed: {response.error}"
+                )
 
         self._reset_batch()
 
@@ -345,6 +351,6 @@ class SimulatorClient:
         try:
             self._client.apply_batch_sync(commands, False)
         except RuntimeError as error:
-            rospy.logerr("could not clean up spawned actors: %s", error)
+            self._logger.error(f"could not clean up spawned actors: {error}")
         finally:
             self._actor_ids.clear()

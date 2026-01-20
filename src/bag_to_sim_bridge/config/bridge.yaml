@@ -14,57 +14,73 @@
 #
 # Settings for the bag-to-simulator bridge. Everything here used to be a
 # literal in the source, including the address of one specific machine.
-
-# --- simulator connection ----------------------------------------------------
-
-simulator_host: 127.0.0.1
-simulator_port: 2000
-connect_timeout_s: 5.0
-
-# How often the recorded scene is pushed to the simulator, in Hz. The recording
-# is replayed by rosbag play, so this only has to keep up with it.
-update_rate_hz: 30.0
-
-# role_name attribute of the ego actor. It has to already exist in the
-# simulator: the bridge moves it, it does not spawn it.
-ego_role_names: ["hero"]
-
-# --- coordinates -------------------------------------------------------------
-
-# EPSG code the recorded positions are in. 32652 is UTM zone 52N, which covers
-# the Korean peninsula. The simulator side is derived from the loaded map, so
-# changing the map needs no change here.
-source_epsg: 32652
-
-# Distance along the heading from the localisation reference point of the
-# recorded vehicle to the point the simulator places the actor origin at, in
-# metres. Set to 0.0 when the two already coincide.
-ego_longitudinal_offset_m: 1.0
-
-# The recording carries no reliable height, so poses are dropped onto the
-# nearest lane. These are how far above the ego the probe starts, in metres.
-object_ground_probe_height_m: 3.0
-ego_ground_probe_height_m: 1.0
-
-# --- actor models ------------------------------------------------------------
-
-# Perception reports a bounding box, not a vehicle model, so the bridge picks
-# the actor whose footprint is closest. Fill this in with the models your
-# simulator offers, as blueprint id -> [length, width, height] in metres.
 #
-# Measure them once against your own deployment: spawn each blueprint and read
-# actor.bounding_box.extent multiplied by two. Ids that the connected simulator
-# does not offer are ignored with a warning, so one file can serve several
-# deployments. Leaving this empty disables matching and the bridge will warn.
-#
-# The entries below are examples only; replace them with the ones your
-# deployment actually has.
-blueprint_size_table:
-  vehicle.tesla.model3: [4.79, 2.16, 1.49]
-  vehicle.audi.a2: [3.70, 1.79, 1.48]
-  vehicle.nissan.patrol: [4.51, 2.06, 1.86]
+# ROS 2 parameter files are scoped by node name; /** matches the node wherever
+# it is launched, including under a namespace.
 
-# Substrings of blueprint ids that must never be spawned for traffic, typically
-# the model reserved for the ego vehicle and anything visually distracting.
-excluded_vehicle_blueprints: []
-excluded_pedestrian_blueprints: []
+/**:
+  ros__parameters:
+
+    # --- simulator connection --------------------------------------------
+
+    simulator_host: "127.0.0.1"
+    simulator_port: 2000
+    connect_timeout_s: 5.0
+
+    # How often the recorded scene is pushed to the simulator, in Hz. The
+    # recording is replayed by `ros2 bag play`, so this only has to keep up
+    # with it.
+    update_rate_hz: 30.0
+
+    # role_name attribute of the ego actor. It has to already exist in the
+    # simulator: the bridge moves it, it does not spawn it.
+    ego_role_names: ["hero"]
+
+    # --- coordinates ------------------------------------------------------
+
+    # EPSG code the recorded positions are in. 32652 is UTM zone 52N, which
+    # covers the Korean peninsula. The simulator side is derived from the
+    # loaded map, so changing the map needs no change here.
+    source_epsg: 32652
+
+    # Distance along the heading from the localisation reference point of the
+    # recorded vehicle to the point the simulator places the actor origin at,
+    # in metres. Set to 0.0 when the two already coincide.
+    ego_longitudinal_offset_m: 1.0
+
+    # The recording carries no reliable height, so poses are dropped onto the
+    # nearest lane. These are how far above the ego the probe starts, in metres.
+    object_ground_probe_height_m: 3.0
+    ego_ground_probe_height_m: 1.0
+
+    # --- actor models -----------------------------------------------------
+
+    # Perception reports a bounding box, not a vehicle model, so the bridge
+    # picks the actor whose footprint is closest. Fill this in with the models
+    # your simulator offers, as blueprint id -> [length, width, height] in
+    # metres. The dots inside a blueprint id become part of the parameter name
+    # and are read back unchanged by get_parameters_by_prefix.
+    #
+    # Measure them once against your own deployment: spawn each blueprint and
+    # read actor.bounding_box.extent multiplied by two. Ids the connected
+    # simulator does not offer are ignored with a warning, so one file can
+    # serve several deployments. Leaving this empty disables matching and the
+    # bridge will warn.
+    #
+    # The entries below are examples only; replace them with the ones your
+    # deployment actually has.
+    blueprint_sizes:
+      vehicle.tesla.model3: [4.79, 2.16, 1.49]
+      vehicle.audi.a2: [3.70, 1.79, 1.48]
+      vehicle.nissan.patrol: [4.51, 2.06, 1.86]
+
+    # Substrings of blueprint ids that must never be spawned for traffic,
+    # typically the model reserved for the ego vehicle. Both default to empty,
+    # so they are only listed here when there is something to exclude.
+    #
+    # An empty sequence must not be written as [] in a ROS 2 parameter file:
+    # it carries no element type, so the parameter arrives as PARAMETER_NOT_SET
+    # and the node refuses to declare it. Omit the key instead.
+    #
+    # excluded_vehicle_blueprints: ["ioniq", "police"]
+    # excluded_pedestrian_blueprints: ["0014"]

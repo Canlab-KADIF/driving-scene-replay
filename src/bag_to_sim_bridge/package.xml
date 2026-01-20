@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
-<package format="2">
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
   <name>bag_to_sim_bridge</name>
-  <version>1.0.0</version>
+  <version>2.0.0</version>
   <description>
     Reproduces a driving scene recorded on an autonomous vehicle inside the
     simulator developed under the KADIF programme. Subscribes to the ego vehicle
@@ -16,23 +17,32 @@
   <url type="repository">https://github.com/keti-mobility/bag-to-sim-interface</url>
   <url type="bugtracker">https://github.com/keti-mobility/bag-to-sim-interface/issues</url>
 
-  <buildtool_depend>catkin</buildtool_depend>
+  <buildtool_depend>ament_python</buildtool_depend>
 
-  <depend>rospy</depend>
+  <depend>rclpy</depend>
 
   <!--
     Not publicly distributed. cyber_perception_msgs carries the perceived road
-    users, control_msgs the ego vehicle state. Both were required at run time
-    but declared in neither package.xml nor CMakeLists before. See the
-    Dependencies section of README.md for their field layout, so an equivalent
-    package can be defined locally.
+    users, control_msgs the ego vehicle state. See the Dependencies section of
+    README.md for their field layout, so an equivalent package can be defined
+    locally.
   -->
   <depend>cyber_perception_msgs</depend>
   <depend>control_msgs</depend>
 
-  <!--
-    Python packages installed with pip rather than rosdep: the simulator
-    Python API (MIT), numpy, pyproj. See README.md.
-  -->
   <exec_depend>python3-numpy</exec_depend>
+
+  <!--
+    Installed with pip rather than rosdep: the simulator Python API (MIT) and
+    pyproj. See README.md.
+  -->
+
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
 </package>
