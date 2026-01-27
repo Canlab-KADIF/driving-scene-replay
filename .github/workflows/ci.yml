@@ -12,9 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# A full compile is not run here: the packages depend on ROS message
-# definitions that are not publicly distributed (see README). CI therefore
-# gates on what can be verified from the sources alone.
+# A full colcon build is not run here: the package depends on ROS message
+# packages that are not publicly distributed (see README). CI gates on what can
+# be verified from the sources alone, on both supported ROS 2 distros.
 
 name: ci
 
@@ -37,35 +37,24 @@ jobs:
       - name: Run release gate
         run: bash scripts/check_release_ready.sh
 
-  cpp-format:
-    name: clang-format
-    runs-on: ubuntu-latest
-    if: hashFiles('.clang-format') != ''
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install clang-format
-        run: sudo apt-get update && sudo apt-get install -y clang-format
-      - name: Check formatting
-        run: |
-          files=$(find src -name '*.h' -o -name '*.cc')
-          if [ -n "$files" ]; then
-            echo "$files" | xargs clang-format --dry-run --Werror
-          fi
-
   python-lint:
-    name: ruff
+    name: lint (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Python versions of the two supported ROS 2 distros
+          - { python: '3.10', name: humble }
+          - { python: '3.12', name: jazzy }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: ${{ matrix.python }}
       - name: Install ruff
         run: pip install ruff
       - name: Lint
-        run: |
-          if find src -name '*.py' | grep -q .; then
-            ruff check src
-          else
-            echo "no Python sources"
-          fi
+        run: ruff check src launch
+      - name: Byte-compile every module
+        run: python -m compileall -q src launch

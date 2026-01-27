@@ -1,7 +1,7 @@
 # bag-to-sim-interface
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![ROS](https://img.shields.io/badge/ROS-Noetic-22314E.svg)](http://wiki.ros.org/noetic)
+[![ROS 2](https://img.shields.io/badge/ROS%202-Humble%20%7C%20Jazzy-22314E.svg)](https://docs.ros.org)
 
 자율주행 차량에서 취득된 데이터(센서, 차량 상태정보, 인지/판단/제어 결과 등)의 주행 Scene을 **KADIF 사업에서 연구/개발된 시뮬레이터(현실-가상정보 융합형 엣지기반 자율주행 시뮬레이션SW 기술개발,제2021-0028호)에 그대로 재현**하는 브리지 노드입니다. 재생 중인 bag의 자차 상태와 인지된 주변 객체를 Subscribe, 대응하는 시뮬레이터 액터를 생성·이동·소멸시켜 실차 주행 상황을 가상 환경에 그대로 재현될 수 있도록하는 인터페이스 SW 입니다.
 
@@ -13,6 +13,16 @@
 > surrounding objects of the bag being played back, and spawns, moves and removes
 > the corresponding simulator actors so that the on-road driving situation is
 > reproduced faithfully in the virtual environment.
+
+### 지원 ROS 버전
+
+| 브랜치 | ROS | 상태 |
+|---|---|---|
+| `main` | **ROS 2 Humble, Jazzy** | 활성 |
+| `noetic-devel` | ROS 1 Noetic | 유지보수만 (Noetic은 2025년 5월 EOL) |
+
+시뮬레이터가 먼저 실행되어 있어야 하고, `role_name`이 `hero`인 자차 액터가 이미
+스폰되어 있어야 합니다. 이 브리지는 자차를 **이동시킬 뿐 생성하지 않습니다.**
 
 ---
 
@@ -54,7 +64,7 @@
      ▼
  recording.bag ──────▶ ros-bag-modifier ──────▶ recording_repaired.bag
                        트랙 재식별 + 궤적 보간              │
-                                                          │ rosbag play
+                                                          │ ros2 bag play
                                                           ▼
                                               ★ bag-to-sim-interface
                                                           │
@@ -71,13 +81,13 @@
 
 ```
                       ┌──────────────────────────────┐
-   rosbag play ──────▶│ adc_to_sim.py                │
-   /vehicle_state     │  파라미터 로드, 노드 진입점      │
+  ros2 bag play ─────▶│ adc_to_sim.py                │
+   /vehicle_state     │  rclpy 진입점, 노드 스핀        │
    /obstacles         └───────────────┬──────────────┘
                                       ▼
                       ┌──────────────────────────────┐
-                      │ ros_bridge.RosBridge         │
-                      │  구독 · 30 Hz 루프 · 프레임 차분 │
+                      │ ros_bridge.RosBridge (Node)  │
+                      │  구독 · 30 Hz 타이머 · 프레임 차분│
                       └───────┬──────────────┬───────┘
                               │              │
              ┌────────────────┘              └────────────┐
@@ -98,8 +108,8 @@
 
 | 모듈 | 책임 |
 |---|---|
-| `adc_to_sim.py` | 노드 진입점, 파라미터 로드 |
-| `ros_bridge.py` | 구독, 주기 루프, 프레임 간 차분(생성/이동/소멸 결정) |
+| `adc_to_sim.py` | 노드 진입점, `rclpy.spin` |
+| `ros_bridge.py` | rclpy 노드, 파라미터 선언, 구독, 타이머, 프레임 간 차분 |
 | `simulator_client.py` | 시뮬레이터 연결, 명령 큐잉, 배치 적용, 액터 ID 관리 |
 | `coordinate_transform.py` | 기록 좌표계 → 시뮬레이터 좌표계 |
 | `blueprint_catalog.py` | 측정된 바운딩박스에 가장 가까운 액터 모델 선택 |
@@ -148,7 +158,7 @@ length, width, height = extent.x * 2, extent.y * 2, extent.z * 2
 
 ### 프레임 루프
 
-`update_rate_hz`(기본 30 Hz)마다:
+`update_rate_hz`(기본 30 Hz) 타이머마다:
 
 1. 최신 자차 상태를 시뮬레이터 자세로 변환해 **자차 이동 명령**을 큐에 넣음
 2. 인지 객체 중 `VEHICLE`·`PEDESTRIAN`만 골라
@@ -171,9 +181,11 @@ length, width, height = extent.x * 2, extent.y * 2, extent.z * 2
 
 ### 요구사항
 
-- Ubuntu 20.04
-- ROS 1 Noetic (⚠️ 2025년 5월 EOL — [제약사항](#제약사항-및-알려진-이슈) 참고)
-- Python 3.8+
+| | Humble | Jazzy |
+|---|---|---|
+| Ubuntu | 22.04 | 24.04 |
+| Python | 3.10 | 3.12 |
+
 - KADIF 시뮬레이터 (맵 로드 + `role_name: hero` 자차 액터 스폰 상태)
 - 비공개 메시지 패키지 (위 [실행 전제조건](#-먼저-읽어주세요--실행-전제조건) 참고)
 
@@ -188,10 +200,13 @@ git clone https://github.com/keti-mobility/bag-to-sim-interface.git
 cd bag-to-sim-interface
 
 # 비공개 메시지 패키지를 src/ 아래에 함께 두어야 합니다
-source /opt/ros/noetic/setup.bash
-catkin_make
-source devel/setup.bash
+source /opt/ros/jazzy/setup.bash      # 또는 /opt/ros/humble/setup.bash
+colcon build
+source install/setup.bash
 ```
+
+ROS 1 Noetic 버전이 필요하면 `git checkout noetic-devel` 후 `catkin_make`를
+쓰십시오.
 
 ## 사용법
 
@@ -208,13 +223,14 @@ source devel/setup.bash
 ### 3. 브리지 실행
 
 ```bash
-roslaunch bag_to_sim_bridge bag_to_sim_bridge.launch simulator_host:=127.0.0.1
+ros2 launch bag_to_sim_bridge bag_to_sim_bridge.launch.py \
+    simulator_host:=127.0.0.1
 ```
 
 ### 4. bag 재생
 
 ```bash
-rosbag play recording_repaired.bag
+ros2 bag play recording_repaired
 ```
 
 시뮬레이터 장면이 기록을 따라가기 시작합니다.
@@ -222,7 +238,7 @@ rosbag play recording_repaired.bag
 ### 토픽 이름이 다를 때
 
 ```bash
-roslaunch bag_to_sim_bridge bag_to_sim_bridge.launch \
+ros2 launch bag_to_sim_bridge bag_to_sim_bridge.launch.py \
     vehicle_state_topic:=/my/vehicle_state \
     obstacles_topic:=/my/obstacles
 ```
@@ -230,7 +246,11 @@ roslaunch bag_to_sim_bridge bag_to_sim_bridge.launch \
 ## 파라미터
 
 전부 [`config/bridge.yaml`](src/bag_to_sim_bridge/config/bridge.yaml)에 있으며
-private 네임스페이스(`~`)로 읽습니다.
+ROS 2 파라미터 파일이므로 `/**: ros__parameters:` 아래에 놓입니다.
+
+> ⚠️ 빈 시퀀스를 `[]`로 적으면 안 됩니다. 원소 타입이 없어 파라미터가
+> `PARAMETER_NOT_SET`으로 들어오고 노드가 선언을 거부합니다. 값이 없으면 키를
+> 아예 빼십시오.
 
 ### 시뮬레이터 연결
 
@@ -255,7 +275,7 @@ private 네임스페이스(`~`)로 읽습니다.
 
 | 파라미터 | 기본값 | 의미 |
 |---|---|---|
-| `blueprint_size_table` | 예시 4종 | 모델 ID → `[길이, 폭, 높이]` (m). **배포본에 맞게 교체할 것** |
+| `blueprint_sizes.<모델 ID>` | 예시 3종 | 모델 ID → `[길이, 폭, 높이]` (m). **배포본에 맞게 교체할 것** |
 | `excluded_vehicle_blueprints` | `[]` | 주변 차량으로 스폰하지 않을 모델 ID 부분문자열 (보통 자차 전용 모델) |
 | `excluded_pedestrian_blueprints` | `[]` | 스폰하지 않을 보행자 모델 |
 
@@ -265,17 +285,21 @@ private 네임스페이스(`~`)로 읽습니다.
 
 | 방향 | 토픽 (기본 리맵) | 타입 |
 |---|---|---|
-| 구독 | `vehicle_state` → `/vehicle_state` | `control_msgs/VehicleState` |
-| 구독 | `obstacles` → `/obstacles` | `cyber_perception_msgs/PerceptionObstacles` |
+| 구독 | `vehicle_state` → `/vehicle_state` | `control_msgs/msg/VehicleState` |
+| 구독 | `obstacles` → `/obstacles` | `cyber_perception_msgs/msg/PerceptionObstacles` |
 
 ROS 토픽으로 발행하는 것은 없습니다. 출력은 시뮬레이터의 RPC로 나갑니다.
+
+두 구독 모두 **best effort QoS**입니다. `ros2 bag play`는 기록된 프로파일로
+재발행하는데, reliable 구독은 best effort 발행자와 매칭되지 않아 아무것도 받지
+못하기 때문입니다.
 
 ### 의존 메시지 명세
 
 두 메시지 패키지 모두 공개 배포되지 않습니다. 아래는 이 브리지가 **실제로 읽는
 필드**로, 동등한 메시지를 직접 정의할 때의 명세입니다.
 
-**`control_msgs/VehicleState`** (사용처: [`ego_state.py`](src/bag_to_sim_bridge/src/bag_to_sim_bridge/ego_state.py))
+**`control_msgs/msg/VehicleState`** (사용처: [`ego_state.py`](src/bag_to_sim_bridge/src/bag_to_sim_bridge/ego_state.py))
 
 | 필드 | 타입 | 의미 |
 |---|---|---|
@@ -291,7 +315,7 @@ ROS 토픽으로 발행하는 것은 없습니다. 출력은 시뮬레이터의 
 > 현재 시뮬레이터에 반영되는 것은 **위치와 heading뿐**입니다. 속도·페달·변속단은
 > 객체에 보관만 되고 액터 제어에는 쓰이지 않습니다.
 
-**`cyber_perception_msgs/PerceptionObstacles`** (사용처: [`object_state.py`](src/bag_to_sim_bridge/src/bag_to_sim_bridge/object_state.py))
+**`cyber_perception_msgs/msg/PerceptionObstacles`** (사용처: [`object_state.py`](src/bag_to_sim_bridge/src/bag_to_sim_bridge/object_state.py))
 
 | 필드 | 타입 | 의미 |
 |---|---|---|
@@ -324,8 +348,10 @@ ROS 토픽으로 발행하는 것은 없습니다. 출력은 시뮬레이터의 
 
 - **비공개 의존성**: 위 명세로 메시지를 재정의하면 동작하지만, 그대로 clone해서는
   빌드되지 않습니다. 향후 최소 msgs 패키지 동봉을 검토 중입니다.
-- **ROS 1 Noetic은 2025년 5월 EOL**입니다. ROS 2 포팅이 후속 작업으로 계획되어
-  있습니다.
+- **ROS 2 포팅은 실제 시뮬레이터로 재검증되지 않았습니다.** 파라미터 로딩·구독·
+  타이머 구성은 Jazzy에서 확인했지만, 시뮬레이터에 붙여 장면을 재현한 회귀
+  시험은 아직 하지 않았습니다. ROS 1에서 검증된 결과가 필요하면 `noetic-devel`
+  브랜치를 쓰십시오.
 - **시뮬레이터 에셋은 이 저장소에 포함되지 않습니다.** 설정의 모델 ID는 대상
   배포본의 에셋을 가리키는 참조일 뿐이며, 해당 에셋은 Apache-2.0 적용 대상이
   아닙니다 ([NOTICE](NOTICE) 참고).
@@ -346,16 +372,16 @@ ROS 토픽으로 발행하는 것은 없습니다. 출력은 시뮬레이터의 
 
 **동기화**
 
-- 브리지는 `rosbag play`의 재생 속도를 제어하지 않습니다. 재생이 느려지면 장면도
+- 브리지는 `ros2 bag play`의 재생 속도를 제어하지 않습니다. 재생이 느려지면 장면도
   같이 느려지지만, 재생 속도를 크게 올리면 브리지 루프가 따라가지 못할 수 있습니다.
 - 시뮬레이터는 가변 시간 스텝(`fixed_delta_seconds = 0.0`)으로 설정됩니다.
   동기 모드로 결정론적 재현이 필요하면 별도 작업이 필요합니다.
 
 **테스트**
 
-- 자동 테스트가 없습니다. 시뮬레이터 연결과 좌표 변환이 결과의 대부분을 좌우하는데,
-  둘 다 실제 시뮬레이터 없이는 검증이 어렵습니다. 좌표 변환과 모델 선택은 순수
-  함수라 단위 테스트가 가능하며, 후속 작업으로 계획되어 있습니다.
+- 단위 테스트가 없습니다. CI는 린트와 전 모듈 바이트컴파일까지만 검사합니다.
+  좌표 변환과 액터 모델 선택은 순수 함수라 시뮬레이터 없이 검증할 수 있으므로,
+  후속 작업으로 계획되어 있습니다.
 
 ## 인용
 
