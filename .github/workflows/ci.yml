@@ -20,7 +20,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [noetic-devel]
   pull_request:
   workflow_dispatch:
 

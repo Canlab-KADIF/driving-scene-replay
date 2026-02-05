@@ -1,7 +1,10 @@
 # bag-to-sim-interface
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![ROS](https://img.shields.io/badge/ROS-Noetic-22314E.svg)](http://wiki.ros.org/noetic)
+[![ROS 1](https://img.shields.io/badge/ROS%201-Noetic-22314E.svg)](http://wiki.ros.org/noetic)
+
+> 이 브랜치는 **ROS 1 Noetic** 판입니다. ROS 2 Humble·Jazzy 판은 `master`
+> 브랜치에 있습니다 ([지원 ROS 버전](#지원-ros-버전) 참고).
 
 자율주행 차량에서 취득된 데이터(센서, 차량 상태정보, 인지/판단/제어 결과 등)의 주행 Scene을 **KADIF 사업에서 연구/개발된 시뮬레이터(현실-가상정보 융합형 엣지기반 자율주행 시뮬레이션SW 기술개발,제2021-0028호)에 그대로 재현**하는 브리지 노드입니다. 재생 중인 bag의 자차 상태와 인지된 주변 객체를 Subscribe, 대응하는 시뮬레이터 액터를 생성·이동·소멸시켜 실차 주행 상황을 가상 환경에 그대로 재현될 수 있도록하는 인터페이스 SW 입니다.
 
@@ -193,6 +196,8 @@ catkin_make
 source devel/setup.bash
 ```
 
+ROS 2 Humble/Jazzy 환경이면 `git checkout master` 후 `colcon build`를 쓰십시오.
+
 ## 사용법
 
 ### 1. 시뮬레이터 준비
@@ -324,8 +329,9 @@ ROS 토픽으로 발행하는 것은 없습니다. 출력은 시뮬레이터의 
 
 - **비공개 의존성**: 위 명세로 메시지를 재정의하면 동작하지만, 그대로 clone해서는
   빌드되지 않습니다. 향후 최소 msgs 패키지 동봉을 검토 중입니다.
-- **ROS 1 Noetic은 2025년 5월 EOL**입니다. ROS 2 포팅이 후속 작업으로 계획되어
-  있습니다.
+- **ROS 1 Noetic은 2025년 5월 EOL**입니다. 이 브랜치는 기존 ROS 1 자산을 쓰는
+  환경을 위해 계속 유지하지만, 배포판 자체의 보안 갱신은 더 이상 없습니다.
+  새 환경이라면 `master`(ROS 2)를 권합니다.
 - **시뮬레이터 에셋은 이 저장소에 포함되지 않습니다.** 설정의 모델 ID는 대상
   배포본의 에셋을 가리키는 참조일 뿐이며, 해당 에셋은 Apache-2.0 적용 대상이
   아닙니다 ([NOTICE](NOTICE) 참고).
