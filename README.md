@@ -1,6 +1,7 @@
 # bag-to-sim-interface
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![ROS 1](https://img.shields.io/badge/ROS%201-Noetic-22314E.svg)](http://wiki.ros.org/noetic)
 [![ROS 2](https://img.shields.io/badge/ROS%202-Humble%20%7C%20Jazzy-22314E.svg)](https://docs.ros.org)
 
 자율주행 차량에서 취득된 데이터(센서, 차량 상태정보, 인지/판단/제어 결과 등)의 주행 Scene을 **KADIF 사업에서 연구/개발된 시뮬레이터(현실-가상정보 융합형 엣지기반 자율주행 시뮬레이션SW 기술개발,제2021-0028호)에 그대로 재현**하는 브리지 노드입니다. 재생 중인 bag의 자차 상태와 인지된 주변 객체를 Subscribe, 대응하는 시뮬레이터 액터를 생성·이동·소멸시켜 실차 주행 상황을 가상 환경에 그대로 재현될 수 있도록하는 인터페이스 SW 입니다.
@@ -16,10 +17,24 @@
 
 ### 지원 ROS 버전
 
-| 브랜치 | ROS | 상태 |
-|---|---|---|
-| `main` | **ROS 2 Humble, Jazzy** | 활성 |
-| `noetic-devel` | ROS 1 Noetic | 유지보수만 (Noetic은 2025년 5월 EOL) |
+**ROS 1과 ROS 2를 모두 지원합니다.** ROS 관례대로 배포판별 브랜치로 나뉘어 있으며,
+시뮬레이터 연동 로직·좌표 변환·파라미터 기본값은 양쪽이 동일합니다.
+
+| 브랜치 | ROS | Ubuntu | Python | 빌드 | 문서 |
+|---|---|---|---|---|---|
+| **`master`** | **ROS 2 Humble, Jazzy** | 22.04 / 24.04 | 3.10 / 3.12 | `colcon build` | ← 지금 보고 계신 문서 |
+| **`noetic-devel`** | **ROS 1 Noetic** | 20.04 | 3.8 | `catkin_make` | [noetic-devel README](https://github.com/keti-mobility/bag-to-sim-interface/blob/noetic-devel/README.md) |
+
+```bash
+git checkout master         # ROS 2 Humble / Jazzy
+git checkout noetic-devel   # ROS 1 Noetic
+```
+
+Noetic은 2025년 5월에 EOL이 되었지만, 기존 ROS 1 자산을 쓰는 환경을 위해 계속
+유지합니다. 새로 시작하는 환경이라면 `master`를 권합니다.
+
+`SimulatorClient`는 ROS 클라이언트 라이브러리를 전혀 import하지 않고 logger를
+주입받으므로, 시뮬레이터 연동 코드 자체는 두 브랜치가 사실상 같습니다.
 
 시뮬레이터가 먼저 실행되어 있어야 하고, `role_name`이 `hero`인 자차 액터가 이미
 스폰되어 있어야 합니다. 이 브리지는 자차를 **이동시킬 뿐 생성하지 않습니다.**
@@ -205,8 +220,8 @@ colcon build
 source install/setup.bash
 ```
 
-ROS 1 Noetic 버전이 필요하면 `git checkout noetic-devel` 후 `catkin_make`를
-쓰십시오.
+ROS 1 Noetic 환경이면 `git checkout noetic-devel` 후 `catkin_make`를 쓰십시오.
+기능과 파라미터는 동일합니다.
 
 ## 사용법
 
@@ -350,8 +365,10 @@ ROS 토픽으로 발행하는 것은 없습니다. 출력은 시뮬레이터의 
   빌드되지 않습니다. 향후 최소 msgs 패키지 동봉을 검토 중입니다.
 - **ROS 2 포팅은 실제 시뮬레이터로 재검증되지 않았습니다.** 파라미터 로딩·구독·
   타이머 구성은 Jazzy에서 확인했지만, 시뮬레이터에 붙여 장면을 재현한 회귀
-  시험은 아직 하지 않았습니다. ROS 1에서 검증된 결과가 필요하면 `noetic-devel`
-  브랜치를 쓰십시오.
+  시험은 아직 하지 않았습니다. 실차 데이터로 검증된 결과가 필요하면
+  `noetic-devel`(ROS 1) 브랜치를 쓰십시오.
+- **두 브랜치는 별도로 관리됩니다.** 로직 수정은 양쪽에 반영해야 하며, 현재는
+  수동으로 합니다.
 - **시뮬레이터 에셋은 이 저장소에 포함되지 않습니다.** 설정의 모델 ID는 대상
   배포본의 에셋을 가리키는 참조일 뿐이며, 해당 에셋은 Apache-2.0 적용 대상이
   아닙니다 ([NOTICE](NOTICE) 참고).
