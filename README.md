@@ -22,16 +22,16 @@
 
 | 브랜치 | ROS | Ubuntu | Python | 빌드 | 문서 |
 |---|---|---|---|---|---|
-| **`master`** | **ROS 2 Humble, Jazzy** | 22.04 / 24.04 | 3.10 / 3.12 | `colcon build` | ← 지금 보고 계신 문서 |
-| **`noetic-devel`** | **ROS 1 Noetic** | 20.04 | 3.8 | `catkin_make` | [noetic-devel README](https://github.com/keti-mobility/bag-to-sim-interface/blob/noetic-devel/README.md) |
+| **`master`** | **ROS 2 Humble, Jazzy** | 22.04 / 24.04 | 3.10 / 3.12 | `colcon build` |
+| **`noetic-devel`** | **ROS 1 Noetic** | 20.04 | 3.8 | `catkin_make` |
 
 ```bash
 git checkout master         # ROS 2 Humble / Jazzy
 git checkout noetic-devel   # ROS 1 Noetic
 ```
 
-Noetic은 2025년 5월에 EOL이 되었지만, 기존 ROS 1 자산을 쓰는 환경을 위해 계속
-유지합니다. 새로 시작하는 환경이라면 `master`를 권합니다.
+Noetic은 2025년 5월에 EOL이 되었지만, 기존 ROS 1을 쓰는 환경을 위해 계속
+유지합니다. 새로 시작하는 환경이라면 `master`를 권장합니다.
 
 `SimulatorClient`는 ROS 클라이언트 라이브러리를 전혀 import하지 않고 logger를
 주입받으므로, 시뮬레이터 연동 코드 자체는 두 브랜치가 사실상 같습니다.
@@ -43,7 +43,7 @@ Noetic은 2025년 5월에 EOL이 되었지만, 기존 ROS 1 자산을 쓰는 환
 
 ## 목차
 
-- [이 도구가 푸는 문제](#이-도구가-푸는-문제)
+- [이 SW를 통해 제공하고자 하는 기능](#이-SW를-통해-제공하고자-하는-기능)
 - [파이프라인 내 위치](#파이프라인-내-위치)
 - [아키텍처](#아키텍처)
 - [동작 원리](#동작-원리)
@@ -58,68 +58,43 @@ Noetic은 2025년 5월에 EOL이 되었지만, 기존 ROS 1 자산을 쓰는 환
 
 ---
 
-## 이 도구가 푸는 문제
+## 이 SW를 통해 제공하고자 하는 기능
 
 실차에서 기록된 비정상 주행 상황을 **반복 재현**하려면, 그 장면을 시뮬레이터 안에
-다시 세워야 합니다. 그래야 다음이 가능해집니다.
+다시 객체를 생성해야 합니다. 그래야 아래와 같은 재현을 통한 검증이 가능합니다.
 
 - 같은 상황을 여러 번 돌리며 **알고리즘 변경의 효과를 비교**
 - 실차로는 위험해서 반복할 수 없는 상황을 **안전하게 재시험**
 - 센서 구성이나 시점을 바꿔가며 **추가 데이터 생성**
 
 문제는 기록에 있는 것이 "차량 모델"이 아니라 **위치·크기·속도를 가진 박스**라는
-점입니다. 이 브리지는 그 박스에 가장 잘 맞는 시뮬레이터 액터를 골라 배치하고,
+점입니다. 이 브리지는 그 박스에 가장 잘 맞는 시뮬레이터 액터를 선택 배치하고,
 매 프레임 자세를 갱신해 기록된 장면을 따라가게 합니다.
 
-## 파이프라인 내 위치
+## 데이터 플랫폼 파이프라인 내 위치
 
 ```
  [실차 주행]
      │  트리거 발생 시 센서/인지/제어 데이터 동기 로깅
      ▼
- recording.bag ──────▶ ros-bag-modifier ──────▶ recording_repaired.bag
+ recording.db3 ──────▶ ros-bag-modifier ──────▶ recording_repaired.bag
                        트랙 재식별 + 궤적 보간              │
-                                                          │ ros2 bag play
-                                                          ▼
-                                              ★ bag-to-sim-interface
-                                                          │
-                                                          ▼
-                                                  [시뮬레이터 재현 장면]
+                                                        │ ros2 bag play
+                                                        ▼
+                                            ★ bag-to-sim-interface
+                                                        │
+                                                        ▼
+                                                [시뮬레이터 재현 장면]
 ```
 
 앞 단계는 별도 저장소인
 [ros-bag-modifier](https://github.com/keti-mobility/ros-bag-modifier)에 있습니다.
 **앞 단계를 거친 bag을 쓰는 것을 권장합니다.** 원본 bag을 그대로 재생하면 트랙이
-끊긴 지점에서 액터가 사라졌다 다른 곳에서 다시 나타납니다.
+끊긴 지점에서 액터가 사라졌다 다른 곳에서 다시 나타나거나 끊김 현상이 지속될 수 있습니다.
 
 ## 아키텍처
 
-```
-                      ┌──────────────────────────────┐
-  ros2 bag play ─────▶│ adc_to_sim.py                │
-   /vehicle_state     │  rclpy 진입점, 노드 스핀        │
-   /obstacles         └───────────────┬──────────────┘
-                                      ▼
-                      ┌──────────────────────────────┐
-                      │ ros_bridge.RosBridge (Node)  │
-                      │  구독 · 30 Hz 타이머 · 프레임 차분│
-                      └───────┬──────────────┬───────┘
-                              │              │
-             ┌────────────────┘              └────────────┐
-             ▼                                            ▼
-   ┌──────────────────────┐              ┌────────────────────────────┐
-   │ ego_state            │              │ simulator_client           │
-   │ object_state         │              │  명령 큐 · 배치 적용 · 액터 관리│
-   │  ROS 메시지 → 순수 객체 │              └────┬──────────────────┬────┘
-   └──────────────────────┘                   ▼                  ▼
-                                  ┌────────────────────┐ ┌──────────────────┐
-                                  │ coordinate_transform│ │ blueprint_catalog│
-                                  │  UTM → 시뮬레이터 좌표 │ │  박스 → 차량 모델   │
-                                  └────────────────────┘ └──────────────────┘
-                                                │
-                                                ▼
-                                          [KADIF 시뮬레이터]
-```
+![bag-to-sim-interface 모듈 구성: ros2 bag play → adc_to_sim → RosBridge → simulator_client → 시뮬레이터, 그리고 상태 변환·좌표 변환·모델 선택 지원 모듈](docs/architecture.png)
 
 | 모듈 | 책임 |
 |---|---|
