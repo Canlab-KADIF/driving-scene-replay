@@ -87,8 +87,7 @@ Noetic은 2025년 5월에 EOL이 되었지만, 기존 ROS 1을 쓰는 환경을 
                                                 [시뮬레이터 재현 장면]
 ```
 
-앞 단계는 별도 저장소인
-[ros-bag-modifier](https://github.com/keti-mobility/ros-bag-modifier)에 있습니다.
+앞 단계는 별도 저장소인 [ros-bag-modifier](https://github.com/keti-mobility/ros-bag-modifier)에 있습니다.
 **앞 단계를 거친 bag을 쓰는 것을 권장합니다.** 원본 bag을 그대로 재생하면 트랙이
 끊긴 지점에서 액터가 사라졌다 다른 곳에서 다시 나타나거나 끊김 현상이 지속될 수 있습니다.
 
@@ -397,7 +396,7 @@ ROS 토픽으로 발행하는 것은 없습니다. 출력은 시뮬레이터의 
 지원을 받아 수행된 연구임 (RS-2023-00232046, 비정상 주행 데이터 전송을 통한
 클라우드 기반 원인 분석 기술 개발).
 
-This work was supported by the Institute of Information & Communications
-Technology Planning & Evaluation (IITP) grant funded by the Korea government
-(MSIT) (No. RS-2023-00232046, Development of Cloud-based Cause Analysis
-Technology via Abnormal Driving Data Transmission).
+This work was partly supported by Institute of Information & communications
+Technology Planning & Evaluation (IITP) grant funded by the Korea
+government(MSIT) (No.2023-00232046, Development of cloud-based cause analysis
+technology by transmission of abnormal driving data)
