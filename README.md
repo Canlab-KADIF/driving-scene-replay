@@ -3,19 +3,11 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![ROS 1](https://img.shields.io/badge/ROS%201-Noetic-22314E.svg)](http://wiki.ros.org/noetic)
 
-> 이 브랜치는 **ROS 1 Noetic** 판입니다. ROS 2 Humble·Jazzy 판은 `master`
-> 브랜치에 있습니다 ([지원 ROS 버전](#지원-ros-버전) 참고).
+> 이 브랜치는 **ROS 1 Noetic** 판입니다. ROS 2 Humble·Jazzy 판은 `master` 브랜치에 있습니다 ([지원 ROS 버전](#지원-ros-버전) 참고).
 
 자율주행 차량에서 취득된 데이터(센서, 차량 상태정보, 인지/판단/제어 결과 등)의 주행 Scene을 **KADIF 사업에서 연구/개발된 시뮬레이터(현실-가상정보 융합형 엣지기반 자율주행 시뮬레이션SW 기술개발,제2021-0028호)에 그대로 재현**하는 브리지 노드입니다. 재생 중인 bag의 자차 상태와 인지된 주변 객체를 Subscribe, 대응하는 시뮬레이터 액터를 생성·이동·소멸시켜 실차 주행 상황을 가상 환경에 그대로 재현될 수 있도록하는 인터페이스 SW 입니다.
 
-> **English** — An interface package that reproduces the driving scene contained
-> in data acquired from an autonomous vehicle — sensor data, vehicle state
-> information, and perception, planning and control results — inside the simulator
-> researched and developed under the KADIF programme.
-> It subscribes to the ego vehicle state and the perceived
-> surrounding objects of the bag being played back, and spawns, moves and removes
-> the corresponding simulator actors so that the on-road driving situation is
-> reproduced faithfully in the virtual environment.
+> **English** — An interface package that reproduces the driving scene contained in data acquired from an autonomous vehicle — sensor data, vehicle state information, and perception, planning and control results — inside the simulator researched and developed under the KADIF programme. It subscribes to the ego vehicle state and the perceived surrounding objects of the bag being played back, and spawns, moves and removes the corresponding simulator actors so that the on-road driving situation is reproduced faithfully in the virtual environment.
 
 ---
 
@@ -38,16 +30,13 @@
 
 ## 이 도구가 푸는 문제
 
-실차에서 기록된 비정상 주행 상황을 **반복 재현**하려면, 그 장면을 시뮬레이터 안에
-다시 세워야 합니다. 그래야 다음이 가능해집니다.
+실차에서 기록된 비정상 주행 상황을 **반복 재현**하려면, 그 장면을 시뮬레이터 안에 다시 세워야 합니다. 그래야 다음이 가능해집니다.
 
 - 같은 상황을 여러 번 돌리며 **알고리즘 변경의 효과를 비교**
 - 실차로는 위험해서 반복할 수 없는 상황을 **안전하게 재시험**
 - 센서 구성이나 시점을 바꿔가며 **추가 데이터 생성**
 
-문제는 기록에 있는 것이 "차량 모델"이 아니라 **위치·크기·속도를 가진 박스**라는
-점입니다. 이 브리지는 그 박스에 가장 잘 맞는 시뮬레이터 액터를 골라 배치하고,
-매 프레임 자세를 갱신해 기록된 장면을 따라가게 합니다.
+문제는 기록에 있는 것이 "차량 모델"이 아니라 **위치·크기·속도를 가진 박스**라는 점입니다. 이 브리지는 그 박스에 가장 잘 맞는 시뮬레이터 액터를 골라 배치하고, 매 프레임 자세를 갱신해 기록된 장면을 따라가게 합니다.
 
 ## 파이프라인 내 위치
 
@@ -65,10 +54,7 @@
                                                   [시뮬레이터 재현 장면]
 ```
 
-앞 단계는 별도 저장소인
-[ros-bag-modifier](https://github.com/keti-mobility/ros-bag-modifier)에 있습니다.
-**앞 단계를 거친 bag을 쓰는 것을 권장합니다.** 원본 bag을 그대로 재생하면 트랙이
-끊긴 지점에서 액터가 사라졌다 다른 곳에서 다시 나타납니다.
+앞 단계는 별도 저장소인 [ros-bag-modifier](https://github.com/keti-mobility/ros-bag-modifier)에 있습니다. **앞 단계를 거친 bag을 쓰는 것을 권장합니다.** 원본 bag을 그대로 재생하면 트랙이 끊긴 지점에서 액터가 사라졌다 다른 곳에서 다시 나타납니다.
 
 ## 아키텍처
 
@@ -112,8 +98,7 @@
 
 ### 좌표 변환
 
-기록은 투영 좌표계(기본 UTM 52N, EPSG:32652)에 있고, 시뮬레이터는 로드된 맵이
-선언한 지리 원점 기준의 지역 미터 좌표계를 씁니다.
+기록은 투영 좌표계(기본 UTM 52N, EPSG:32652)에 있고, 시뮬레이터는 로드된 맵이 선언한 지리 원점 기준의 지역 미터 좌표계를 씁니다.
 
 ```
 UTM (EPSG:32652)
@@ -125,24 +110,19 @@ Transverse Mercator, 원점 = 시뮬레이터 맵의 (0,0) 지리좌표
 시뮬레이터 world 좌표
 ```
 
-**투영 파라미터는 시뮬레이터에 물어봐서 결정합니다.** 맵을 바꿔도 브리지 설정을
-고칠 필요가 없습니다.
+**투영 파라미터는 시뮬레이터에 물어봐서 결정합니다.** 맵을 바꿔도 브리지 설정을 고칠 필요가 없습니다.
 
-높이는 기록에 신뢰할 값이 없어, 변환된 (x, y)에서 **가장 가까운 차선의 노면 높이**로
-스냅합니다. 탐침 시작 높이는 자차 기준 상대값으로 파라미터화되어 있습니다.
+높이는 기록에 신뢰할 값이 없어, 변환된 (x, y)에서 **가장 가까운 차선의 노면 높이**로 스냅합니다. 탐침 시작 높이는 자차 기준 상대값으로 파라미터화되어 있습니다.
 
 ### 액터 모델 선택
 
-인지는 차종이 아니라 박스를 줍니다. 설정에 기재된 `blueprint_size_table`
-(모델 ID → `[길이, 폭, 높이]`)에서 **3차원 평균제곱오차가 최소인 모델**을 고릅니다.
+인지는 차종이 아니라 박스를 줍니다. 설정에 기재된 `blueprint_size_table` (모델 ID → `[길이, 폭, 높이]`)에서 **3차원 평균제곱오차가 최소인 모델**을 고릅니다.
 
 ```
 error = mean( (reference_size − measured_size)² )
 ```
 
-이 표는 시뮬레이터 배포본에 속한 정보이므로 소스가 아니라 설정 파일에 둡니다.
-연결된 시뮬레이터가 제공하지 않는 ID는 경고와 함께 무시되므로, 하나의 설정 파일로
-여러 배포본을 쓸 수 있습니다. 각 모델의 실측값은 아래로 얻습니다.
+이 표는 시뮬레이터 배포본에 속한 정보이므로 소스가 아니라 설정 파일에 둡니다. 연결된 시뮬레이터가 제공하지 않는 ID는 경고와 함께 무시되므로, 하나의 설정 파일로 여러 배포본을 쓸 수 있습니다. 각 모델의 실측값은 아래로 얻습니다.
 
 ```python
 extent = actor.bounding_box.extent
@@ -162,13 +142,11 @@ length, width, height = extent.x * 2, extent.y * 2, extent.z * 2
 
 배치로 묶는 이유는 명령마다 왕복 지연이 붙으면 장면이 기록보다 뒤처지기 때문입니다.
 
-생성된 액터는 물리를 끕니다(`set_simulate_physics(False)`). 물리가 켜져 있으면
-매 프레임 강제로 쓰는 자세와 충돌합니다.
+생성된 액터는 물리를 끕니다(`set_simulate_physics(False)`). 물리가 켜져 있으면 매 프레임 강제로 쓰는 자세와 충돌합니다.
 
 ### 종료
 
-`Ctrl-C` 또는 노드 종료 시, 이 브리지가 생성한 액터를 전부 제거합니다.
-자차 액터는 브리지가 만든 것이 아니므로 건드리지 않습니다.
+`Ctrl-C` 또는 노드 종료 시, 이 브리지가 생성한 액터를 전부 제거합니다. 자차 액터는 브리지가 만든 것이 아니므로 건드리지 않습니다.
 
 ## 설치
 
@@ -206,9 +184,7 @@ ROS 2 Humble/Jazzy 환경이면 `git checkout master` 후 `colcon build`를 쓰�
 
 ### 2. 액터 모델 표 작성
 
-[`config/bridge.yaml`](src/bag_to_sim_bridge/config/bridge.yaml)의
-`blueprint_size_table`을 사용하는 시뮬레이터의 모델로 채웁니다. 기본값은 예시일
-뿐이므로, 배포본이 다르면 반드시 교체하십시오.
+[`config/bridge.yaml`](src/bag_to_sim_bridge/config/bridge.yaml)의 `blueprint_size_table`을 사용하는 시뮬레이터의 모델로 채웁니다. 기본값은 예시일 뿐이므로, 배포본이 다르면 반드시 교체하십시오.
 
 ### 3. 브리지 실행
 
@@ -234,8 +210,7 @@ roslaunch bag_to_sim_bridge bag_to_sim_bridge.launch \
 
 ## 파라미터
 
-전부 [`config/bridge.yaml`](src/bag_to_sim_bridge/config/bridge.yaml)에 있으며
-private 네임스페이스(`~`)로 읽습니다.
+전부 [`config/bridge.yaml`](src/bag_to_sim_bridge/config/bridge.yaml)에 있으며 private 네임스페이스(`~`)로 읽습니다.
 
 ### 시뮬레이터 연결
 
@@ -277,8 +252,7 @@ ROS 토픽으로 발행하는 것은 없습니다. 출력은 시뮬레이터의 
 
 ### 의존 메시지 명세
 
-두 메시지 패키지 모두 공개 배포되지 않습니다. 아래는 이 브리지가 **실제로 읽는
-필드**로, 동등한 메시지를 직접 정의할 때의 명세입니다.
+두 메시지 패키지 모두 공개 배포되지 않습니다. 아래는 이 브리지가 **실제로 읽는 필드**로, 동등한 메시지를 직접 정의할 때의 명세입니다.
 
 **`control_msgs/VehicleState`** (사용처: [`ego_state.py`](src/bag_to_sim_bridge/src/bag_to_sim_bridge/ego_state.py))
 
@@ -293,8 +267,7 @@ ROS 토픽으로 발행하는 것은 없습니다. 출력은 시뮬레이터의 
 | `brake_pedal_percentage` | `float64` | 브레이크 페달 (%) |
 | `gear_sel` | `uint8` | 변속단 |
 
-> 현재 시뮬레이터에 반영되는 것은 **위치와 heading뿐**입니다. 속도·페달·변속단은
-> 객체에 보관만 되고 액터 제어에는 쓰이지 않습니다.
+> 현재 시뮬레이터에 반영되는 것은 **위치와 heading뿐**입니다. 속도·페달·변속단은 객체에 보관만 되고 액터 제어에는 쓰이지 않습니다.
 
 **`cyber_perception_msgs/PerceptionObstacles`** (사용처: [`object_state.py`](src/bag_to_sim_bridge/src/bag_to_sim_bridge/object_state.py))
 
@@ -327,41 +300,27 @@ ROS 토픽으로 발행하는 것은 없습니다. 출력은 시뮬레이터의 
 
 **빌드·실행**
 
-- **비공개 의존성**: 위 명세로 메시지를 재정의하면 동작하지만, 그대로 clone해서는
-  빌드되지 않습니다. 향후 최소 msgs 패키지 동봉을 검토 중입니다.
-- **ROS 1 Noetic은 2025년 5월 EOL**입니다. 이 브랜치는 기존 ROS 1 자산을 쓰는
-  환경을 위해 계속 유지하지만, 배포판 자체의 보안 갱신은 더 이상 없습니다.
-  새 환경이라면 `master`(ROS 2)를 권합니다.
-- **시뮬레이터 에셋은 이 저장소에 포함되지 않습니다.** 설정의 모델 ID는 대상
-  배포본의 에셋을 가리키는 참조일 뿐이며, 해당 에셋은 Apache-2.0 적용 대상이
-  아닙니다 ([NOTICE](NOTICE) 참고).
+- **비공개 의존성**: 위 명세로 메시지를 재정의하면 동작하지만, 그대로 clone해서는 빌드되지 않습니다. 향후 최소 msgs 패키지 동봉을 검토 중입니다.
+- **ROS 1 Noetic은 2025년 5월 EOL**입니다. 이 브랜치는 기존 ROS 1 자산을 쓰는 환경을 위해 계속 유지하지만, 배포판 자체의 보안 갱신은 더 이상 없습니다. 새 환경이라면 `master`(ROS 2)를 권합니다.
+- **시뮬레이터 에셋은 이 저장소에 포함되지 않습니다.** 설정의 모델 ID는 대상 배포본의 에셋을 가리키는 참조일 뿐이며, 해당 에셋은 Apache-2.0 적용 대상이 아닙니다 ([NOTICE](NOTICE) 참고).
 
 **재현 정확도**
 
-- **높이를 재현하지 않습니다.** 기록에 신뢰할 z가 없어 노면으로 스냅하므로,
-  고가도로·지하차도처럼 같은 (x, y)에 여러 층이 겹치는 구간에서는 잘못된 층에
-  배치될 수 있습니다.
-- **roll·pitch를 재현하지 않습니다.** 액터는 항상 수평으로 놓입니다. 경사로에서
-  차체 기울기가 실제와 다릅니다.
+- **높이를 재현하지 않습니다.** 기록에 신뢰할 z가 없어 노면으로 스냅하므로, 고가도로·지하차도처럼 같은 (x, y)에 여러 층이 겹치는 구간에서는 잘못된 층에 배치될 수 있습니다.
+- **roll·pitch를 재현하지 않습니다.** 액터는 항상 수평으로 놓입니다. 경사로에서 차체 기울기가 실제와 다릅니다.
 - **자전거를 렌더링하지 않습니다.** `BICYCLE` 타입은 현재 건너뜁니다.
-- **액터 모델은 근사입니다.** 실제 차종이 아니라 크기가 가장 가까운 모델이므로,
-  외형이 원본과 다릅니다. 카메라 센서 시뮬레이션의 학습 데이터로 쓸 때 유의하십시오.
+- **액터 모델은 근사입니다.** 실제 차종이 아니라 크기가 가장 가까운 모델이므로, 외형이 원본과 다릅니다. 카메라 센서 시뮬레이션의 학습 데이터로 쓸 때 유의하십시오.
 - **차량 색상은 매번 무작위입니다.** 같은 bag을 두 번 재생하면 색이 달라집니다.
-- **신호등 상태를 재현하지 않습니다.** 이전 구현에 흔적이 있었으나 동작하지 않아
-  제거했습니다.
+- **신호등 상태를 재현하지 않습니다.** 이전 구현에 흔적이 있었으나 동작하지 않아 제거했습니다.
 
 **동기화**
 
-- 브리지는 `rosbag play`의 재생 속도를 제어하지 않습니다. 재생이 느려지면 장면도
-  같이 느려지지만, 재생 속도를 크게 올리면 브리지 루프가 따라가지 못할 수 있습니다.
-- 시뮬레이터는 가변 시간 스텝(`fixed_delta_seconds = 0.0`)으로 설정됩니다.
-  동기 모드로 결정론적 재현이 필요하면 별도 작업이 필요합니다.
+- 브리지는 `rosbag play`의 재생 속도를 제어하지 않습니다. 재생이 느려지면 장면도 같이 느려지지만, 재생 속도를 크게 올리면 브리지 루프가 따라가지 못할 수 있습니다.
+- 시뮬레이터는 가변 시간 스텝(`fixed_delta_seconds = 0.0`)으로 설정됩니다. 동기 모드로 결정론적 재현이 필요하면 별도 작업이 필요합니다.
 
 **테스트**
 
-- 자동 테스트가 없습니다. 시뮬레이터 연결과 좌표 변환이 결과의 대부분을 좌우하는데,
-  둘 다 실제 시뮬레이터 없이는 검증이 어렵습니다. 좌표 변환과 모델 선택은 순수
-  함수라 단위 테스트가 가능하며, 후속 작업으로 계획되어 있습니다.
+- 자동 테스트가 없습니다. 시뮬레이터 연결과 좌표 변환이 결과의 대부분을 좌우하는데, 둘 다 실제 시뮬레이터 없이는 검증이 어렵습니다. 좌표 변환과 모델 선택은 순수 함수라 단위 테스트가 가능하며, 후속 작업으로 계획되어 있습니다.
 
 ## 인용
 
@@ -381,11 +340,6 @@ ROS 토픽으로 발행하는 것은 없습니다. 출력은 시뮬레이터의 
 
 ## 사사
 
-본 연구는 과학기술정보통신부 및 정보통신기획평가원의 자율주행기술개발혁신사업의
-지원을 받아 수행된 연구임 (RS-2023-00232046, 비정상 주행 데이터 전송을 통한
-클라우드 기반 원인 분석 기술 개발).
+본 연구는 과학기술정보통신부 및 정보통신기획평가원의 자율주행기술개발혁신사업의 지원을 받아 수행된 연구임 (RS-2023-00232046, 비정상 주행 데이터 전송을 통한 클라우드 기반 원인 분석 기술 개발).
 
-This work was partly supported by Institute of Information & communications
-Technology Planning & Evaluation (IITP) grant funded by the Korea
-government(MSIT) (No.2023-00232046, Development of cloud-based cause analysis
-technology by transmission of abnormal driving data)
+This work was partly supported by Institute of Information & communications Technology Planning & Evaluation (IITP) grant funded by the Korea government(MSIT) (No.2023-00232046, Development of cloud-based cause analysis technology by transmission of abnormal driving data)
