@@ -165,7 +165,7 @@ length, width, height = extent.x * 2, extent.y * 2, extent.z * 2
 | Python | 3.10 | 3.12 |
 
 - KADIF 시뮬레이터 (맵 로드 + `role_name: hero` 자차 액터 스폰 상태)
-- 비공개 메시지 패키지 (위 [실행 전제조건](#-먼저-읽어주세요--실행-전제조건) 참고)
+- 비공개 메시지 패키지 `cyber_perception_msgs`, `control_msgs` (아래 [인터페이스](#인터페이스)의 필드 명세 참고)
 
 ### 빌드
 
