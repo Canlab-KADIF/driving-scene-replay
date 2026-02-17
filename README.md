@@ -26,14 +26,14 @@ Noetic은 2025년 5월에 EOL이 되었지만, 기존 ROS 1을 쓰는 환경을 
 
 `SimulatorClient`는 ROS 클라이언트 라이브러리를 전혀 import하지 않고 logger를 주입받으므로, 시뮬레이터 연동 코드 자체는 두 브랜치가 사실상 같습니다.
 
-시뮬레이터가 먼저 실행되어 있어야 하고, `role_name`이 `hero`인 자차 액터가 이미 스폰되어 있어야 합니다. 이 브리지는 자차를 **이동시킬 뿐 생성하지 않습니다.**
+시뮬레이터가 먼저 실행되어 있어야 하고, `role_name`이 `hero`인 자차 액터가 이미 스폰되어 있어야 합니다. 이 브리지는 자차(ego vehicle)를 **이동시킬 뿐 생성하지 않습니다.**
 
 ---
 
 ## 목차
 
 - [이 SW를 통해 제공하고자 하는 기능](#이-SW를-통해-제공하고자-하는-기능)
-- [파이프라인 내 위치](#파이프라인-내-위치)
+- [데이터 플랫폼 파이프라인 내 위치](#데이터-플랫폼-파이프라인-내-위치)
 - [아키텍처](#아키텍처)
 - [동작 원리](#동작-원리)
 - [설치](#설치)
@@ -59,25 +59,38 @@ Noetic은 2025년 5월에 EOL이 되었지만, 기존 ROS 1을 쓰는 환경을 
 
 ## 데이터 플랫폼 파이프라인 내 위치
 
-```
- [실차 주행]
-     │  트리거 발생 시 센서/인지/제어 데이터 동기 로깅
-     ▼
- recording.db3 ──────▶ ros-bag-modifier ──────▶ recording_repaired.bag
-                       트랙 재식별 + 궤적 보간              │
-                                                        │ ros2 bag play
-                                                        ▼
-                                            ★ bag-to-sim-interface
-                                                        │
-                                                        ▼
-                                                [시뮬레이터 재현 장면]
+```mermaid
+%%{init: {"theme":"base","themeVariables":{
+  "lineColor":"#1F2937","edgeLabelBackground":"#FFFFFF",
+  "fontFamily":"-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif"}}}%%
+flowchart TD
+    drive["실차 주행<br/>트리거 발생 시 동기 로깅"]
+    raw[("recording/<br/>원본 기록")]
+    fix["ros-bag-modifier<br/>트랙 재식별 · 궤적 보간"]
+    fixed[("recording_repaired/<br/>복원된 기록")]
+    bridge["bag-to-sim-interface<br/>액터 생성 · 이동 · 소멸"]
+    sim(["KADIF 시뮬레이터<br/>재현 장면"])
+
+    drive --> raw
+    raw --> fix
+    fix --> fixed
+    fixed -- "ros2 bag play" --> bridge
+    bridge --> sim
+
+    classDef here fill:#2563EB,stroke:#2563EB,color:#FFFFFF
+    classDef data fill:#F3F4F6,stroke:#1F2937,color:#1F2937
+    classDef step fill:#FFFFFF,stroke:#1F2937,color:#1F2937
+    class bridge here
+    class raw,fixed data
+    class drive,fix,sim step
 ```
 
 앞 단계는 별도 저장소인 [ros-bag-modifier](https://github.com/keti-mobility/ros-bag-modifier)에 있습니다. **앞 단계를 거친 bag을 쓰는 것을 권장합니다.** 원본 bag을 그대로 재생하면 트랙이 끊긴 지점에서 액터가 사라졌다 다른 곳에서 다시 나타나거나 끊김 현상이 지속될 수 있습니다.
 
 ## 아키텍처
 
-![bag-to-sim-interface 모듈 구성: ros2 bag play → adc_to_sim → RosBridge → simulator_client → 시뮬레이터, 그리고 상태 변환·좌표 변환·모델 선택 지원 모듈](docs/architecture.png)
+<img src="docs/architecture.png" width="820"
+     alt="bag-to-sim-interface 모듈 구성: ros2 bag play → adc_to_sim → RosBridge → simulator_client → 시뮬레이터, 그리고 상태 변환 · 좌표 변환 · 모델 선택 지원 모듈">
 
 | 모듈 | 책임 |
 |---|---|
