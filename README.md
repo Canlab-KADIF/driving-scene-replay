@@ -40,18 +40,30 @@
 
 ## 파이프라인 내 위치
 
-```
- [실차 주행]
-     │  트리거 발생 시 센서/인지/제어 데이터 동기 로깅
-     ▼
- recording.bag ──────▶ ros-bag-modifier ──────▶ recording_repaired.bag
-                       트랙 재식별 + 궤적 보간              │
-                                                          │ rosbag play
-                                                          ▼
-                                              ★ bag-to-sim-interface
-                                                          │
-                                                          ▼
-                                                  [시뮬레이터 재현 장면]
+```mermaid
+%%{init: {"theme":"base","themeVariables":{
+  "lineColor":"#1F2937","edgeLabelBackground":"#FFFFFF",
+  "fontFamily":"-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif"}}}%%
+flowchart TD
+    drive["실차 주행<br/>트리거 발생 시 동기 로깅"]
+    raw[("recording.bag<br/>원본 기록")]
+    fix["ros-bag-modifier<br/>트랙 재식별 · 궤적 보간"]
+    fixed[("recording_repaired.bag<br/>복원된 기록")]
+    bridge["bag-to-sim-interface<br/>액터 생성 · 이동 · 소멸"]
+    sim(["KADIF 시뮬레이터<br/>재현 장면"])
+
+    drive --> raw
+    raw --> fix
+    fix --> fixed
+    fixed -- "rosbag play" --> bridge
+    bridge --> sim
+
+    classDef here fill:#2563EB,stroke:#2563EB,color:#FFFFFF
+    classDef data fill:#F3F4F6,stroke:#1F2937,color:#1F2937
+    classDef step fill:#FFFFFF,stroke:#1F2937,color:#1F2937
+    class bridge here
+    class raw,fixed data
+    class drive,fix,sim step
 ```
 
 앞 단계는 별도 저장소인 [ros-bag-modifier](https://github.com/keti-mobility/ros-bag-modifier)에 있습니다. **앞 단계를 거친 bag을 쓰는 것을 권장합니다.** 원본 bag을 그대로 재생하면 트랙이 끊긴 지점에서 액터가 사라졌다 다른 곳에서 다시 나타납니다.
