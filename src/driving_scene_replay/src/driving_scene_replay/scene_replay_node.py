@@ -29,9 +29,9 @@ from rclpy.qos import (
     QoSReliabilityPolicy,
 )
 
-from bag_to_sim_bridge.ego_state import EgoVehicleState
-from bag_to_sim_bridge.object_state import ObjectState
-from bag_to_sim_bridge.simulator_client import (
+from driving_scene_replay.ego_state import EgoVehicleState
+from driving_scene_replay.object_state import ObjectState
+from driving_scene_replay.simulator_client import (
     SimulatorClient,
     SimulatorConnectionError,
 )
@@ -84,7 +84,7 @@ def replayed_topic_qos() -> QoSProfile:
     )
 
 
-class RosBridge(Node):
+class SceneReplayNode(Node):
     """Replays a recorded driving scene into a running simulator.
 
     Subscribes to the ego state and the perceived objects of a bag being played
@@ -96,7 +96,7 @@ class RosBridge(Node):
         # Overrides are declared automatically so that the blueprint footprint
         # table, whose entry names are not known in advance, can be read back.
         super().__init__(
-            "bag_to_sim_bridge",
+            "driving_scene_replay",
             automatically_declare_parameters_from_overrides=True,
         )
         for name, default in _DEFAULTS.items():
@@ -168,7 +168,7 @@ class RosBridge(Node):
         if not table:
             self.get_logger().warn(
                 "no blueprint footprints configured, so actor model matching "
-                "is disabled; see the blueprint_sizes entries in bridge.yaml"
+                "is disabled; see the blueprint_sizes entries in replay.yaml"
             )
         return table
 
@@ -222,4 +222,4 @@ class RosBridge(Node):
         self._simulator.close()
 
 
-__all__ = ["RosBridge", "SimulatorConnectionError", "replayed_topic_qos"]
+__all__ = ["SceneReplayNode", "SimulatorConnectionError", "replayed_topic_qos"]

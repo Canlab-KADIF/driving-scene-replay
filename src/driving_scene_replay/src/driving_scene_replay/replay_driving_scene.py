@@ -16,9 +16,9 @@
 # limitations under the License.
 """Node entry point: replays a recorded driving scene into a simulator.
 
-    ros2 run bag_to_sim_bridge adc_to_sim --ros-args -p simulator_host:=127.0.0.1
+    ros2 run driving_scene_replay replay_driving_scene --ros-args -p simulator_host:=127.0.0.1
 
-Every setting is a ROS parameter; see config/bridge.yaml for what they mean.
+Every setting is a ROS parameter; see config/replay.yaml for what they mean.
 """
 
 import sys
@@ -26,17 +26,17 @@ from typing import List, Optional
 
 import rclpy
 
-from bag_to_sim_bridge.ros_bridge import RosBridge, SimulatorConnectionError
+from driving_scene_replay.scene_replay_node import SceneReplayNode, SimulatorConnectionError
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     rclpy.init(args=argv)
 
     try:
-        bridge = RosBridge()
+        bridge = SceneReplayNode()
     except SimulatorConnectionError as error:
         # The node could not be constructed, so its logger is unavailable
-        rclpy.logging.get_logger("bag_to_sim_bridge").fatal(str(error))
+        rclpy.logging.get_logger("driving_scene_replay").fatal(str(error))
         rclpy.try_shutdown()
         return 1
 

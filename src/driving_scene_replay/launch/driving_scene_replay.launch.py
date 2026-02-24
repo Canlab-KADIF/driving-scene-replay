@@ -16,7 +16,7 @@
 Before starting this, the simulator has to be running with the map of the
 recorded area loaded and an ego actor whose role_name is "hero" spawned.
 
-    ros2 launch bag_to_sim_bridge bag_to_sim_bridge.launch.py \
+    ros2 launch driving_scene_replay driving_scene_replay.launch.py \
         simulator_host:=127.0.0.1
 
 then, in another terminal:
@@ -35,8 +35,8 @@ from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description() -> LaunchDescription:
-    package_share = get_package_share_directory("bag_to_sim_bridge")
-    default_config = os.path.join(package_share, "config", "bridge.yaml")
+    package_share = get_package_share_directory("driving_scene_replay")
+    default_config = os.path.join(package_share, "config", "replay.yaml")
 
     arguments = [
         DeclareLaunchArgument(
@@ -53,9 +53,9 @@ def generate_launch_description() -> LaunchDescription:
     ]
 
     bridge = Node(
-        package="bag_to_sim_bridge",
-        executable="adc_to_sim",
-        name="bag_to_sim_bridge",
+        package="driving_scene_replay",
+        executable="replay_driving_scene",
+        name="driving_scene_replay",
         output="screen",
         emulate_tty=True,
         parameters=[

@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>bag-to-sim-interface architecture</title>
+<title>driving-scene-replay architecture</title>
 <style>
   :root {
     --ink:    #1F2937;   /* text, borders, arrows */
@@ -32,7 +32,7 @@
 
 <svg width="880" height="656" viewBox="0 0 880 656"
      xmlns="http://www.w3.org/2000/svg" role="img"
-     aria-label="bag-to-sim-interface 모듈 구성도">
+     aria-label="driving-scene-replay 모듈 구성도">
   <defs>
     <marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5"
             markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -59,12 +59,12 @@
 
   <!-- B: entry point -->
   <rect class="box" x="100" y="164" width="300" height="68" rx="6"/>
-  <text class="title"   x="124" y="194">adc_to_sim.py</text>
+  <text class="title"   x="124" y="194">replay_driving_scene.py</text>
   <text class="caption" x="124" y="216">rclpy 진입점 · 노드 스핀</text>
 
   <!-- C: ros side -->
   <rect class="box" x="100" y="276" width="300" height="68" rx="6"/>
-  <text class="title"   x="124" y="306">ros_bridge.RosBridge</text>
+  <text class="title"   x="124" y="306">scene_replay_node</text>
   <text class="caption" x="124" y="328">구독 · 30 Hz 타이머 · 프레임 차분</text>
 
   <!-- D: simulator side -->

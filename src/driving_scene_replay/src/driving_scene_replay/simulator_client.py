@@ -26,10 +26,10 @@ from typing import Dict, List, Optional, Sequence
 
 import carla
 
-from bag_to_sim_bridge.blueprint_catalog import BlueprintCatalog
-from bag_to_sim_bridge.coordinate_transform import CoordinateTransform
-from bag_to_sim_bridge.ego_state import EgoVehicleState
-from bag_to_sim_bridge.object_state import ObjectState
+from driving_scene_replay.blueprint_catalog import BlueprintCatalog
+from driving_scene_replay.coordinate_transform import CoordinateTransform
+from driving_scene_replay.ego_state import EgoVehicleState
+from driving_scene_replay.object_state import ObjectState
 
 
 class SimulatorConnectionError(RuntimeError):

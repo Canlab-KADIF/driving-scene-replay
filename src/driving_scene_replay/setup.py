@@ -17,7 +17,7 @@ from glob import glob
 
 from setuptools import setup
 
-package_name = "bag_to_sim_bridge"
+package_name = "driving_scene_replay"
 
 setup(
     name=package_name,
@@ -44,7 +44,7 @@ setup(
     license="Apache-2.0",
     entry_points={
         "console_scripts": [
-            f"adc_to_sim = {package_name}.adc_to_sim:main",
+            f"replay_driving_scene = {package_name}.replay_driving_scene:main",
         ],
     },
 )

@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
-  <name>bag_to_sim_bridge</name>
+  <name>driving_scene_replay</name>
   <version>2.0.0</version>
   <description>
     Reproduces a driving scene recorded on an autonomous vehicle inside the
@@ -14,8 +14,8 @@
   <author email="youngbo.shim@keti.re.kr">Youngbo Shim</author>
   <license>Apache-2.0</license>
 
-  <url type="repository">https://github.com/keti-mobility/bag-to-sim-interface</url>
-  <url type="bugtracker">https://github.com/keti-mobility/bag-to-sim-interface/issues</url>
+  <url type="repository">https://github.com/keti-mobility/driving-scene-replay</url>
+  <url type="bugtracker">https://github.com/keti-mobility/driving-scene-replay/issues</url>
 
   <buildtool_depend>ament_python</buildtool_depend>
 

@@ -1,4 +1,4 @@
-# bag-to-sim-interface
+# driving-scene-replay
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![ROS 1](https://img.shields.io/badge/ROS%201-Noetic-22314E.svg)](http://wiki.ros.org/noetic)
@@ -65,11 +65,11 @@ Noetic은 2025년 5월에 EOL이 되었지만, 기존 ROS 1을 쓰는 환경을 
   "fontFamily":"-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif"}}}%%
 flowchart TD
     drive["실차 주행<br/>트리거 발생 시 동기 로깅"]
-    raw[("recording/<br/>원본 기록")]
-    fix["ros-bag-modifier<br/>트랙 재식별 · 궤적 보간"]
-    fixed[("recording_repaired/<br/>복원된 기록")]
-    bridge["bag-to-sim-interface<br/>액터 생성 · 이동 · 소멸"]
-    sim(["KADIF 시뮬레이터<br/>재현 장면"])
+    raw[("recording/<br/>원본 주행 데이터")]
+    fix["ros-bag-modifier<br/>트랙 및 궤적 재생성"]
+    fixed[("recording_modified/<br/>복원된 주행 데이터")]
+    bridge["driving-scene-replay<br/>시뮬레이터 재현 I/F"]
+    sim(["KADIF 시뮬레이터<br/>재현 Scene"])
 
     drive --> raw
     raw --> fix
@@ -90,12 +90,12 @@ flowchart TD
 ## 아키텍처
 
 <img src="docs/architecture.png" width="820"
-     alt="bag-to-sim-interface 모듈 구성: ros2 bag play → adc_to_sim → RosBridge → simulator_client → 시뮬레이터, 그리고 상태 변환 · 좌표 변환 · 모델 선택 지원 모듈">
+     alt="driving-scene-replay 모듈 구성: ros2 bag play → replay_driving_scene → SceneReplayNode → simulator_client → 시뮬레이터, 그리고 상태 변환 · 좌표 변환 · 모델 선택 지원 모듈">
 
 | 모듈 | 책임 |
 |---|---|
-| `adc_to_sim.py` | 노드 진입점, `rclpy.spin` |
-| `ros_bridge.py` | rclpy 노드, 파라미터 선언, 구독, 타이머, 프레임 간 차분 |
+| `replay_driving_scene.py` | 노드 진입점, `rclpy.spin` |
+| `scene_replay_node.py` | rclpy 노드, 파라미터 선언, 구독, 타이머, 프레임 간 차분 |
 | `simulator_client.py` | 시뮬레이터 연결, 명령 큐잉, 배치 적용, 액터 ID 관리 |
 | `coordinate_transform.py` | 기록 좌표계 → 시뮬레이터 좌표계 |
 | `blueprint_catalog.py` | 측정된 바운딩박스에 가장 가까운 액터 모델 선택 |
@@ -174,8 +174,8 @@ pip3 install numpy pyproj
 # 시뮬레이터 Python API는 시뮬레이터 배포본에 포함된 whl/egg를 설치합니다
 pip3 install carla
 
-git clone https://github.com/keti-mobility/bag-to-sim-interface.git
-cd bag-to-sim-interface
+git clone https://github.com/keti-mobility/driving-scene-replay.git
+cd driving-scene-replay
 
 # 비공개 메시지 패키지를 src/ 아래에 함께 두어야 합니다
 source /opt/ros/jazzy/setup.bash      # 또는 /opt/ros/humble/setup.bash
@@ -193,12 +193,12 @@ ROS 1 Noetic 환경이면 `git checkout noetic-devel` 후 `catkin_make`를 쓰�
 
 ### 2. 액터 모델 표 작성
 
-[`config/bridge.yaml`](src/bag_to_sim_bridge/config/bridge.yaml)의 `blueprint_size_table`을 사용하는 시뮬레이터의 모델로 채웁니다. 기본값은 예시일 뿐이므로, 배포본이 다르면 반드시 교체하십시오.
+[`config/replay.yaml`](src/driving_scene_replay/config/replay.yaml)의 `blueprint_size_table`을 사용하는 시뮬레이터의 모델로 채웁니다. 기본값은 예시일 뿐이므로, 배포본이 다르면 반드시 교체하십시오.
 
 ### 3. 브리지 실행
 
 ```bash
-ros2 launch bag_to_sim_bridge bag_to_sim_bridge.launch.py \
+ros2 launch driving_scene_replay driving_scene_replay.launch.py \
     simulator_host:=127.0.0.1
 ```
 
@@ -213,14 +213,14 @@ ros2 bag play recording_repaired
 ### 토픽 이름이 다를 때
 
 ```bash
-ros2 launch bag_to_sim_bridge bag_to_sim_bridge.launch.py \
+ros2 launch driving_scene_replay driving_scene_replay.launch.py \
     vehicle_state_topic:=/my/vehicle_state \
     obstacles_topic:=/my/obstacles
 ```
 
 ## 파라미터
 
-전부 [`config/bridge.yaml`](src/bag_to_sim_bridge/config/bridge.yaml)에 있으며 ROS 2 파라미터 파일이므로 `/**: ros__parameters:` 아래에 놓입니다.
+전부 [`config/replay.yaml`](src/driving_scene_replay/config/replay.yaml)에 있으며 ROS 2 파라미터 파일이므로 `/**: ros__parameters:` 아래에 놓입니다.
 
 > ⚠️ 빈 시퀀스를 `[]`로 적으면 안 됩니다. 원소 타입이 없어 파라미터가 `PARAMETER_NOT_SET`으로 들어오고 노드가 선언을 거부합니다. 값이 없으면 키를 아예 빼십시오.
 
@@ -268,7 +268,7 @@ ROS 토픽으로 발행하는 것은 없습니다. 출력은 시뮬레이터의 
 
 두 메시지 패키지 모두 공개 배포되지 않습니다. 아래는 이 브리지가 **실제로 읽는 필드**로, 동등한 메시지를 직접 정의할 때의 명세입니다.
 
-**`control_msgs/msg/VehicleState`** (사용처: [`ego_state.py`](src/bag_to_sim_bridge/src/bag_to_sim_bridge/ego_state.py))
+**`control_msgs/msg/VehicleState`** (사용처: [`ego_state.py`](src/driving_scene_replay/src/driving_scene_replay/ego_state.py))
 
 | 필드 | 타입 | 의미 |
 |---|---|---|
@@ -283,7 +283,7 @@ ROS 토픽으로 발행하는 것은 없습니다. 출력은 시뮬레이터의 
 
 > 현재 시뮬레이터에 반영되는 것은 **위치와 heading뿐**입니다. 속도·페달·변속단은 객체에 보관만 되고 액터 제어에는 쓰이지 않습니다.
 
-**`cyber_perception_msgs/msg/PerceptionObstacles`** (사용처: [`object_state.py`](src/bag_to_sim_bridge/src/bag_to_sim_bridge/object_state.py))
+**`cyber_perception_msgs/msg/PerceptionObstacles`** (사용처: [`object_state.py`](src/driving_scene_replay/src/driving_scene_replay/object_state.py))
 
 | 필드 | 타입 | 의미 |
 |---|---|---|
@@ -341,10 +341,10 @@ ROS 토픽으로 발행하는 것은 없습니다. 출력은 시뮬레이터의 
 
 ```bibtex
 @software{keti_bag_to_sim_interface,
-  title  = {bag-to-sim-interface: Replaying recorded driving scenes in a simulator},
+  title  = {driving-scene-replay: Replaying recorded driving scenes in a simulator},
   author = {{Korea Electronics Technology Institute}},
   year   = {2026},
-  url    = {https://github.com/keti-mobility/bag-to-sim-interface},
+  url    = {https://github.com/keti-mobility/driving-scene-replay},
   note   = {Developed under IITP grant RS-2023-00232046}
 }
 ```
