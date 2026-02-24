@@ -17,7 +17,7 @@ from distutils.core import setup
 from catkin_pkg.python_setup import generate_distutils_setup
 
 setup_arguments = generate_distutils_setup(
-    packages=["bag_to_sim_bridge"],
+    packages=["driving_scene_replay"],
     package_dir={"": "src"},
 )
 

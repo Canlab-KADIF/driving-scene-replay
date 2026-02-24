@@ -23,9 +23,9 @@ import rospy
 from control_msgs.msg import VehicleState
 from cyber_perception_msgs.msg import ObstacleType, PerceptionObstacles
 
-from bag_to_sim_bridge.ego_state import EgoVehicleState
-from bag_to_sim_bridge.object_state import ObjectState
-from bag_to_sim_bridge.simulator_client import (
+from driving_scene_replay.ego_state import EgoVehicleState
+from driving_scene_replay.object_state import ObjectState
+from driving_scene_replay.simulator_client import (
     SimulatorClient,
     SimulatorConnectionError,
 )
@@ -35,7 +35,7 @@ from bag_to_sim_bridge.simulator_client import (
 _RENDERED_TYPES = (ObstacleType.VEHICLE, ObstacleType.PEDESTRIAN)
 
 
-class RosBridge:
+class SceneReplayNode:
     """Replays a recorded driving scene into a running simulator.
 
     Subscribes to the ego state and the perceived objects of a bag being played
@@ -138,4 +138,4 @@ class RosBridge:
         self._simulator.apply()
 
 
-__all__ = ["RosBridge", "SimulatorConnectionError"]
+__all__ = ["SceneReplayNode", "SimulatorConnectionError"]

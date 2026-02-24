@@ -20,7 +20,7 @@
   recorded area loaded and an ego actor whose role_name is "hero" spawned.
 
   usage:
-    roslaunch bag_to_sim_bridge bag_to_sim_bridge.launch \
+    roslaunch driving_scene_replay driving_scene_replay.launch \
         simulator_host:=127.0.0.1
 
   then, in another terminal:
@@ -30,13 +30,13 @@
   <arg name="simulator_host" default="127.0.0.1"
        doc="Address of the simulator host."/>
   <arg name="simulator_port" default="2000"/>
-  <arg name="config" default="$(find bag_to_sim_bridge)/config/bridge.yaml"/>
+  <arg name="config" default="$(find driving_scene_replay)/config/replay.yaml"/>
 
   <arg name="vehicle_state_topic" default="/vehicle_state"/>
   <arg name="obstacles_topic" default="/obstacles"/>
 
-  <node pkg="bag_to_sim_bridge" type="adc_to_sim.py"
-        name="bag_to_sim_bridge" output="screen" required="true">
+  <node pkg="driving_scene_replay" type="replay_driving_scene.py"
+        name="driving_scene_replay" output="screen" required="true">
     <rosparam command="load" file="$(arg config)"/>
     <param name="simulator_host" value="$(arg simulator_host)"/>
     <param name="simulator_port" value="$(arg simulator_port)"/>

@@ -13,7 +13,7 @@
 # limitations under the License.
 
 cmake_minimum_required(VERSION 3.0.2)
-project(bag_to_sim_bridge)
+project(driving_scene_replay)
 
 # Message packages that are not publicly distributed are listed here as well;
 # see README.md for what they contain.
@@ -30,7 +30,7 @@ catkin_package(
 )
 
 catkin_install_python(PROGRAMS
-  src/bag_to_sim_bridge/adc_to_sim.py
+  src/driving_scene_replay/replay_driving_scene.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
 

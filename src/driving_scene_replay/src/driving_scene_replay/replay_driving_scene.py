@@ -16,9 +16,9 @@
 # limitations under the License.
 """Node entry point: replays a recorded driving scene into a simulator.
 
-    rosrun bag_to_sim_bridge adc_to_sim.py _simulator_host:=127.0.0.1
+    rosrun driving_scene_replay replay_driving_scene.py _simulator_host:=127.0.0.1
 
-Every setting is a ROS parameter; see config/bridge.yaml for what they mean.
+Every setting is a ROS parameter; see config/replay.yaml for what they mean.
 """
 
 import sys
@@ -26,7 +26,7 @@ from typing import Dict
 
 import rospy
 
-from bag_to_sim_bridge.ros_bridge import RosBridge, SimulatorConnectionError
+from driving_scene_replay.scene_replay_node import SceneReplayNode, SimulatorConnectionError
 
 # Defaults deliberately point at a simulator on this machine. The previous
 # version ignored the command line and connected to a fixed address on an
@@ -66,11 +66,11 @@ def load_parameters() -> Dict:
 
 
 def main() -> int:
-    rospy.init_node("bag_to_sim_bridge")
+    rospy.init_node("driving_scene_replay")
     parameters = load_parameters()
 
     try:
-        bridge = RosBridge(parameters)
+        bridge = SceneReplayNode(parameters)
     except SimulatorConnectionError as error:
         rospy.logfatal("%s", error)
         return 1
