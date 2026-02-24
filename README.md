@@ -340,7 +340,7 @@ ROS 토픽으로 발행하는 것은 없습니다. 출력은 시뮬레이터의 
 ## 인용
 
 ```bibtex
-@software{keti_bag_to_sim_interface,
+@software{keti_driving_scene_replay,
   title  = {driving-scene-replay: Replaying recorded driving scenes in a simulator},
   author = {{Korea Electronics Technology Institute}},
   year   = {2026},
