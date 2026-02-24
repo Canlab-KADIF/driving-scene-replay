@@ -47,7 +47,7 @@
 flowchart TD
     drive["실차 주행<br/>트리거 발생 시 동기 로깅"]
     raw[("recording.bag<br/>원본 기록")]
-    fix["ros-bag-modifier<br/>트랙 재식별 · 궤적 보간"]
+    fix["driving-trajectory-repair<br/>트랙 재식별 · 궤적 보간"]
     fixed[("recording_repaired.bag<br/>복원된 기록")]
     bridge["driving-scene-replay<br/>액터 생성 · 이동 · 소멸"]
     sim(["KADIF 시뮬레이터<br/>재현 장면"])
@@ -66,7 +66,7 @@ flowchart TD
     class drive,fix,sim step
 ```
 
-앞 단계는 별도 저장소인 [ros-bag-modifier](https://github.com/keti-mobility/ros-bag-modifier)에 있습니다. **앞 단계를 거친 bag을 쓰는 것을 권장합니다.** 원본 bag을 그대로 재생하면 트랙이 끊긴 지점에서 액터가 사라졌다 다른 곳에서 다시 나타납니다.
+앞 단계는 별도 저장소인 [driving-trajectory-repair](https://github.com/keti-mobility/driving-trajectory-repair)에 있습니다. **앞 단계를 거친 bag을 쓰는 것을 권장합니다.** 원본 bag을 그대로 재생하면 트랙이 끊긴 지점에서 액터가 사라졌다 다른 곳에서 다시 나타납니다.
 
 ## 아키텍처
 
