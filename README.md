@@ -66,7 +66,7 @@ Noetic은 2025년 5월에 EOL이 되었지만, 기존 ROS 1을 쓰는 환경을 
 flowchart TD
     drive["실차 주행<br/>트리거 발생 시 동기 로깅"]
     raw[("recording/<br/>원본 주행 데이터")]
-    fix["ros-bag-modifier<br/>트랙 및 궤적 재생성"]
+    fix["driving-trajectory-repair<br/>트랙 및 궤적 재생성"]
     fixed[("recording_modified/<br/>복원된 주행 데이터")]
     bridge["driving-scene-replay<br/>시뮬레이터 재현 I/F"]
     sim(["KADIF 시뮬레이터<br/>재현 Scene"])
@@ -85,7 +85,7 @@ flowchart TD
     class drive,fix,sim step
 ```
 
-앞 단계는 별도 저장소인 [ros-bag-modifier](https://github.com/keti-mobility/ros-bag-modifier)에 있습니다. **앞 단계를 거친 bag을 쓰는 것을 권장합니다.** 원본 bag을 그대로 재생하면 트랙이 끊긴 지점에서 액터가 사라졌다 다른 곳에서 다시 나타나거나 끊김 현상이 지속될 수 있습니다.
+앞 단계는 별도 저장소인 [driving-trajectory-repair](https://github.com/keti-mobility/driving-trajectory-repair)에 있습니다. **앞 단계를 거친 bag을 쓰는 것을 권장합니다.** 원본 bag을 그대로 재생하면 트랙이 끊긴 지점에서 액터가 사라졌다 다른 곳에서 다시 나타나거나 끊김 현상이 지속될 수 있습니다.
 
 ## 아키텍처
 
