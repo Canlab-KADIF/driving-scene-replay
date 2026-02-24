@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# Settings for the bag-to-simulator bridge. Everything here used to be a
+# Settings for the driving-scene replay node. Everything here used to be a
 # literal in the source, including the address of one specific machine.
 
 # --- simulator connection ----------------------------------------------------
